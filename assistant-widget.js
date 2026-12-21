@@ -20,6 +20,7 @@
   widget.id = 'portfolio-chat';
   widget.innerHTML = '<button type="button" id="portfolio-chat-toggle" aria-controls="portfolio-chat-panel" aria-expanded="false">Chat · اسأل المساعد</button><section id="portfolio-chat-panel" aria-labelledby="portfolio-chat-label" hidden><div id="portfolio-chat-bar"><strong id="portfolio-chat-label">Portfolio Assistant</strong><button type="button" id="portfolio-chat-close" aria-label="Close chat · إغلاق">×</button></div></section>';
   document.body.append(widget);
+  window.portfolioLanguage?.apply(widget);
 
   const toggle = widget.querySelector('#portfolio-chat-toggle');
   const panel = widget.querySelector('#portfolio-chat-panel');
