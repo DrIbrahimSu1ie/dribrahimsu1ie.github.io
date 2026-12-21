@@ -27,4 +27,4 @@ const query=document.getElementById('search'),category=document.getElementById('
 function normalize(value){return value.toLowerCase().normalize('NFKC').replace(/[إأآ]/g,'ا').replace(/[\u064B-\u065F\u0640]/g,'');}
 function filter(){const terms=normalize(query.value).trim().split(/\s+/).filter(Boolean);let count=0;for(const section of document.querySelectorAll('[data-group]')){let found=0;for(const card of section.querySelectorAll('article')){const match=(!category.value||category.value===section.dataset.group)&&terms.every(term=>normalize(card.textContent).includes(term));card.hidden=!match;if(match)found++;}section.hidden=found===0;count+=found;}document.getElementById('count').textContent=count?'عدد المصطلحات المعروضة: '+count:'لا توجد مصطلحات مطابقة.';}
 query.addEventListener('input',filter);category.addEventListener('change',filter);filter();
-</script><script defer src="portfolio-analytics.js"></script></body></html>
+</script><script defer src="portfolio-analytics.js"></script><script defer src="assistant-widget.js"></script></body></html>
