@@ -5,11 +5,11 @@
   const isDashboard = path === 'dashboard.html';
   const isEmbedded = window !== window.top;
   const preference = 'portfolio_language_v1';
-  const englishToArabic = new Map([...dictionaries.home, ...dictionaries.dash, ...dictionaries.chrome]);
+  const englishToArabic = new Map([...dictionaries.home, ...dictionaries.dash, ...dictionaries.chrome, ["Glossary","المصطلحات"]]);
   const arabicToEnglish = new Map(dictionaries.glossary);
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
-  let language = document.documentElement.lang === 'ar' ? 'ar' : 'en';
+  let language = 'en';
   try {
     const saved = localStorage.getItem(preference);
     if (saved === 'ar' || saved === 'en') language = saved;
@@ -85,7 +85,7 @@
       (document.querySelector(isDashboard ? 'header' : 'header nav') || document.querySelector('header') || document.body).append(switcher);
       switcher.addEventListener('click', event => {
         const selected = event.target.closest('button')?.dataset.lang;
-        if (!selected || selected === language) return;
+        if (!selected) return;
         language = selected;
         try { localStorage.setItem(preference, selected); } catch {}
         redraw();
