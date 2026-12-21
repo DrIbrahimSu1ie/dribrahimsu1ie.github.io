@@ -31,6 +31,16 @@ if (embedded) {
     if (event.key === 'Escape') window.parent.postMessage('portfolio-assistant-close', location.origin);
   });
 }
+if (!embedded) {
+  const analytics = document.createElement('script');
+  analytics.src = 'portfolio-analytics.js';
+  document.head.append(analytics);
+}
+function trackOutcome(outcome, entry) {
+  const host = embedded ? window.parent : window;
+  // Only the fixed English title from the selected site entry is eligible for reporting.
+  host.portfolioChatOutcome?.(outcome, entry?.[1]);
+}
 const routes = [
   ['contact get in touch freelance collaboration project consulting تواصل اتواصل التواصل لينكدين خدمات', 'Contact and collaboration', 'Use the Contact section to reach Dr. Ibrahim ElSayed about an analytics or consulting project.', 'التواصل والتعاون', 'تقدر تتواصل مع د. إبراهيم السيد من قسم التواصل لمناقشة مشروع تحليل بيانات أو استشارة.', 'index.html#contact'],
   ['purchasing calculator procurement suggested quantity reorder order quantity purchase planning replenishment كمية الطلب الطلبية حاسبة الشراء الشراء مشتريات توريد الطلب', 'Purchasing calculator', 'Open Purchasing and enter monthly demand, lead time, review cycle, safety stock, on-hand stock, open orders, backorders and unit cost. The calculator shows a suggested quantity and budget using simulated data.', 'حاسبة الشراء', 'افتح تبويب الشراء وأدخل الطلب الشهري ومهلة التوريد ودورة المراجعة ومخزون الأمان والرصيد والطلبات المفتوحة والمؤجلة وتكلفة الوحدة. تظهر الكمية المقترحة والميزانية باستخدام بيانات تجريبية.', 'dashboard.html?tab=Purchasing'],
@@ -115,6 +125,7 @@ form.addEventListener('submit', async event => {
   event.preventDefault();
   const id = ++request;
   const input = question.value.trim();
+  if (!input) return;
   const arabic = /[\u0600-\u06ff]/.test(input);
   const tokens = [...new Set(normalize(input).split(' ').filter(word => word && !ignored.has(word)))];
   const entries = await glossary;
@@ -141,6 +152,7 @@ form.addEventListener('submit', async event => {
       promptForChoice.dir = arabic ? 'rtl' : 'ltr';
       answers.unshift(promptForChoice);
     }
+    trackOutcome(matches.length === 1 ? "answered" : "clarification", matches.length === 1 ? matches[0].entry : undefined);
     reply.replaceChildren(...answers);
     return;
   }
@@ -149,6 +161,7 @@ form.addEventListener('submit', async event => {
     fallback[2] = 'The glossary could not load. Try reloading this page or open the glossary from the navigation.';
     fallback[4] = 'تعذّر تحميل القاموس. حدّث الصفحة أو افتح القاموس من شريط التنقل.';
   }
+  trackOutcome(entries ? "unanswered" : "error");
   reply.replaceChildren(render(fallback, arabic));
 });
 document.querySelectorAll('.suggestions button').forEach(button => button.addEventListener('click', () => {
