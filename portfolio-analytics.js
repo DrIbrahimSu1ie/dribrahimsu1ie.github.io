@@ -20,6 +20,19 @@
   function track(event, params) {
     if (started && readChoice() !== "decline") window.gtag("event", event, params);
   }
+  window.portfolioChatOutcome = (outcome, topic) => {
+    if (outcome === "answered") {
+      if (typeof topic === "string" && /^[\p{L}\p{N} .®&/()·-]{1,100}$/u.test(topic)) {
+        track("chat_answered", {content_name: topic});
+      }
+    } else if (outcome === "unanswered") {
+      track("chat_unanswered", {});
+    } else if (outcome === "clarification") {
+      track("chat_clarification", {});
+    } else if (outcome === "error") {
+      track("chat_error", {});
+    }
+  };
   window.portfolioDashboardOpened = (name) => {
     if (tabs.includes(name)) track("dashboard_view", { content_name: name });
   };
@@ -33,7 +46,7 @@
       send_page_view: false, allow_google_signals: false,
       allow_ad_personalization_signals: false, page_location: location.origin + location.pathname
     });
-    track("page_view", { page_location: location.origin + location.pathname, page_title: dashboard ? "Dashboard gallery" : "Portfolio home" });
+    track("page_view", { page_location: location.origin + location.pathname, page_title: dashboard ? "Dashboard gallery" : document.title });
     if (dashboard) {
       const activeButton = document.querySelector("#nav button.active");
       const name = activeButton?.textContent.trim() || new URLSearchParams(location.search).get("tab");
