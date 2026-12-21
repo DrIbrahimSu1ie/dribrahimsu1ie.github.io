@@ -5,20 +5,19 @@
 <style>
 :root{color-scheme:dark;--bg:#0b1423;--panel:#132238;--ink:#edf5ff;--muted:#a9bdd2;--accent:#65d7f4;--line:#294057}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif}a{color:var(--accent)}header{border-bottom:1px solid var(--line)}nav,main{width:min(760px,calc(100% - 32px));margin:auto}nav{padding:18px 0;display:flex;gap:18px;justify-content:space-between;flex-wrap:wrap}main{padding:34px 0}h1{font-size:clamp(28px,6vw,52px);line-height:1.15;margin:0 0 10px}h2{font-size:1.1rem;margin:0 0 8px}p{margin:0 0 8px;color:var(--muted)}form{margin-top:24px}label{display:block;font-weight:700}input,button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 12px}input{flex:1;min-width:0}button{cursor:pointer}.row{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0 12px}.submit{background:var(--accent);color:#0b1423;font-weight:700}.suggestions button{font-size:.9rem}.reply article{padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;margin-top:12px}.reply article a{display:inline-block;margin-top:5px}input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 .embedded header,.embedded h1{display:none}.embedded main{width:calc(100% - 24px);padding:14px 0}.embedded form{margin-top:12px}.embedded .suggestions{gap:5px}.embedded .suggestions button{padding:6px 9px}
-</style></head>
+</style><link rel="stylesheet" href="portfolio-language.css?v=1"><script src="portfolio-language.js?v=1"></script></head>
 <body><header><nav><a href="index.html">Portfolio · الموقع الرئيسي</a><a href="glossary.html">Glossary · المصطلحات</a></nav></header>
 <main>
 <h1>Portfolio Assistant</h1>
-<p lang="ar" dir="rtl">مساعد الموقع | اسأل عن مصطلحات قطع الغيار أو الداشبوردات أو طريقة التواصل.</p>
 <p>Ask about spare parts terminology, dashboards, or how to get in touch.</p>
 <form id="ask">
 <label for="question">Your question · سؤالك</label>
 <div class="row"><input id="question" type="search" dir="auto" maxlength="200" required placeholder="What is safety stock? / ما معنى مخزون الأمان؟"><button class="submit" type="submit">Ask · اسأل</button></div>
 </form>
 <div class="row suggestions" aria-label="Example questions">
-<button type="button">What is safety stock?</button>
+<button type="button" data-question="What is safety stock?">What is safety stock?</button>
 <button type="button" lang="ar">ما معنى مدة التوريد؟</button>
-<button type="button">How do I use the purchasing calculator?</button>
+<button type="button" data-question="How do I use the purchasing calculator?">How do I use the purchasing calculator?</button>
 <button type="button" lang="ar">كيف أتواصل؟</button>
 </div>
 <div id="reply" class="reply" aria-live="polite" aria-atomic="true"></div>
@@ -33,7 +32,7 @@ if (embedded) {
 }
 if (!embedded) {
   const analytics = document.createElement('script');
-  analytics.src = 'portfolio-analytics.js?v=58c74e2';
+  analytics.src = 'portfolio-analytics.js?v=language1';
   document.head.append(analytics);
 }
 function trackOutcome(outcome, entry) {
@@ -168,4 +167,4 @@ document.querySelectorAll('.suggestions button').forEach(button => button.addEve
   question.value = button.textContent;
   form.requestSubmit();
 }));
-</script><script defer src="assistant-widget.js"></script></body></html>
+</script><script defer src="assistant-widget.js?v=language1"></script></body></html>
