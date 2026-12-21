@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio Assistant | Dr. Ibrahim ElSayed</title>
+<meta name="description" content="Ask about automotive spare parts terminology and explore the portfolio dashboards in Arabic or English.">
+<style>
+:root{color-scheme:dark;--bg:#0b1423;--panel:#132238;--ink:#edf5ff;--muted:#a9bdd2;--accent:#65d7f4;--line:#294057}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif}a{color:var(--accent)}header{border-bottom:1px solid var(--line)}nav,main{width:min(760px,calc(100% - 32px));margin:auto}nav{padding:18px 0;display:flex;gap:18px;justify-content:space-between;flex-wrap:wrap}main{padding:34px 0}h1{font-size:clamp(28px,6vw,52px);line-height:1.15;margin:0 0 10px}h2{font-size:1.1rem;margin:0 0 8px}p{margin:0 0 8px;color:var(--muted)}form{margin-top:24px}label{display:block;font-weight:700}input,button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 12px}input{flex:1;min-width:0}button{cursor:pointer}.row{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0 12px}.submit{background:var(--accent);color:#0b1423;font-weight:700}.suggestions button{font-size:.9rem}.reply article{padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;margin-top:12px}.reply article a{display:inline-block;margin-top:5px}input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+</style></head>
+<body><header><nav><a href="index.html">Portfolio · الموقع الرئيسي</a><a href="glossary.html">Glossary · المصطلحات</a></nav></header>
+<main>
+<h1>Portfolio Assistant</h1>
+<p lang="ar" dir="rtl">مساعد الموقع | اسأل عن مصطلحات قطع الغيار أو الداشبوردات أو طريقة التواصل.</p>
+<p>Ask about spare parts terminology, dashboards, or how to get in touch.</p>
+<form id="ask">
+<label for="question">Your question · سؤالك</label>
+<div class="row"><input id="question" type="search" dir="auto" maxlength="200" required placeholder="What is safety stock? / ما معنى مخزون الأمان؟"><button class="submit" type="submit">Ask · اسأل</button></div>
+</form>
+<div class="row suggestions" aria-label="Example questions">
+<button type="button">What is safety stock?</button>
+<button type="button" lang="ar">ما معنى مدة التوريد؟</button>
+<button type="button">How do I use the purchasing calculator?</button>
+<button type="button" lang="ar">كيف أتواصل؟</button>
+</div>
+<div id="reply" class="reply" aria-live="polite" aria-atomic="true"></div>
+</main>
+<script>
+const routes = [
+  ['contact get in touch freelance collaboration project consulting تواصل اتواصل التواصل لينكدين خدمات', 'Contact and collaboration', 'Use the Contact section to reach Dr. Ibrahim ElSayed about an analytics or consulting project.', 'التواصل والتعاون', 'تقدر تتواصل مع د. إبراهيم السيد من قسم التواصل لمناقشة مشروع تحليل بيانات أو استشارة.', 'index.html#contact'],
+  ['purchasing calculator procurement suggested quantity reorder order quantity purchase planning replenishment كمية الطلب الطلبية حاسبة الشراء الشراء مشتريات توريد الطلب', 'Purchasing calculator', 'Open Purchasing and enter monthly demand, lead time, review cycle, safety stock, on-hand stock, open orders, backorders and unit cost. The calculator shows a suggested quantity and budget using simulated data.', 'حاسبة الشراء', 'افتح تبويب الشراء وأدخل الطلب الشهري ومهلة التوريد ودورة المراجعة ومخزون الأمان والرصيد والطلبات المفتوحة والمؤجلة وتكلفة الوحدة. تظهر الكمية المقترحة والميزانية باستخدام بيانات تجريبية.', 'dashboard.html?tab=Purchasing'],
+  ['inventory dashboard stock coverage stock turnover داشبورد المخزون تحليل المخزون', 'Inventory Analytics', 'Explore stock value, inventory turnover and stock coverage in the dashboard.', 'تحليل المخزون', 'راجع قيمة المخزون ودورانه وتغطيته في الداشبورد.', 'dashboard.html?tab=Inventory'],
+  ['demand forecast forecasting توقع الطلب التنبؤ بالطلب', 'Demand Forecasting', 'Explore the three-month moving-average forecast in the dashboard.', 'التنبؤ بالطلب', 'جرّب توقع الطلب باستخدام المتوسط المتحرك لثلاثة أشهر في الداشبورد.', 'dashboard.html?tab=Demand%20Forecast'],
+  ['executive management dashboard تنفيذي الادارة مؤشرات الادارة', 'Executive Dashboard', 'See the management KPIs in the Executive tab.', 'الداشبورد التنفيذي', 'اطّلع على مؤشرات الأداء الإدارية في تبويب Executive.', 'dashboard.html?tab=Executive'],
+  ['cash flow تدفق نقدي تدفقات نقدية السيولة', 'Cash Flow', 'Explore the 13-week cash flow scenario.', 'التدفقات النقدية', 'راجع سيناريو التدفقات النقدية لمدة 13 أسبوعًا.', 'dashboard.html?tab=Cash%20Flow'],
+  ['sales profit profitability المبيعات الربحية هامش الربح', 'Sales and Profitability', 'Explore sales and gross margin in the dashboard.', 'المبيعات والربحية', 'اطّلع على المبيعات وهامش مجمل الربح في الداشبورد.', 'dashboard.html?tab=Sales%20%26%20Profit'],
+  ['supplier performance scorecard تقييم المورد اداء الموردين', 'Supplier Performance', 'Compare illustrative supplier lead times, fill rates and on-time performance.', 'أداء الموردين', 'قارن مهل التوريد ومعدلات التلبية والالتزام بالمواعيد في المثال التجريبي.', 'dashboard.html?tab=Supplier%20Performance'],
+  ['simulated real confidential synthetic بيانات تجريبية بيانات حقيقية بيانات فعلية', 'About the data', 'CarGo Automotive is a fictional demonstration. Its figures are simulated for educational purposes.', 'عن البيانات', 'CarGo Automotive نموذج افتراضي، والأرقام المعروضة تجريبية لأغراض تعليمية.', 'index.html#data-confidentiality'],
+  ['dashboards dashboard داشبورد داشبوردات المشاريع لوحة التحكم', 'Dashboard gallery', 'Browse demonstrations covering inventory, demand forecasting, purchasing, profitability and supplier performance.', 'معرض الداشبوردات', 'استعرض أمثلة المخزون والتنبؤ بالطلب والشراء والربحية وأداء الموردين.', 'index.html#projects']
+];
+const synonyms = {'Lead time':'مدة التوريد زمن التوريد مهلة التوريد','Stock coverage':'MOS months of stock شهور تغطية المخزون اشهر تغطية المخزون','Reorder point':'ROP حد اعادة الطلب','First-time fix':'FTF الاصلاح من اول مرة','Effective Labor Rate (ELR)':'effective labour rate'};
+const question = document.getElementById('question');
+const reply = document.getElementById('reply');
+const form = document.getElementById('ask');
+function normalize(value) {
+  return value.toLowerCase().normalize('NFKC').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[\u064b-\u065f\u0640]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+}
+const ignored = new Set(normalize('what is are the a an i do how can and of for to about please mean does ما ماذا معنى يعني هو هي ازاي كيف هل ايه في عن من على اريد عاوز ممكن').split(' '));
+const glossary = fetch('glossary.html').then(response => {
+  if (!response.ok) throw Error('Glossary unavailable');
+  return response.text();
+}).then(html => {
+  const doc = new DOMParser().parseFromString(html, 'text/html');
+  return [...doc.querySelectorAll('section[data-group] article')].flatMap(card => {
+    const heading = card.querySelector('h3')?.textContent;
+    const arabic = card.querySelector('.term')?.textContent;
+    const arabicDefinition = card.querySelector(':scope > p:not(.term):not(.english)')?.textContent;
+    const englishDefinition = card.querySelector(':scope > p.english')?.textContent;
+    if (!heading || !arabic || !arabicDefinition || !englishDefinition) return [];
+    const section = card.closest('section');
+    return [[heading + ' ' + arabic + ' ' + (synonyms[heading] || ''), heading, englishDefinition, arabic, arabicDefinition, 'glossary.html' + (section.id ? '#' + section.id : '')]];
+  });
+}).catch(() => null);
+function textElement(tag, value) {
+  const element = document.createElement(tag);
+  element.textContent = value;
+  return element;
+}
+function render(entry, arabic) {
+  const article = document.createElement('article');
+  article.dir = arabic ? 'rtl' : 'ltr';
+  article.lang = arabic ? 'ar' : 'en';
+  article.append(textElement('h2', entry[arabic ? 3 : 1]), textElement('p', entry[arabic ? 4 : 2]));
+  const link = textElement('a', arabic ? 'افتح الصفحة' : 'Open source page');
+  link.href = entry[5];
+  article.append(link);
+  return article;
+}
+let request = 0;
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const id = ++request;
+  const input = question.value.trim();
+  const arabic = /[\u0600-\u06ff]/.test(input);
+  const tokens = [...new Set(normalize(input).split(' ').filter(word => word && !ignored.has(word)))];
+  const entries = await glossary;
+  if (id !== request) return;
+  const ranked = [...(entries || []), ...routes].map(entry => {
+    const names = normalize(entry[0]);
+    const hits = tokens.filter(token => names.split(' ').includes(token)).length;
+    const phrase = tokens.length > 1 && (' '+names+' ').includes(' '+tokens.join(' ')+' ');
+    return {entry, score: hits + (phrase ? 3 : 0), hits};
+  }).filter(r => r.hits && (r.hits >= 2 || tokens.length <= 2)).sort((a,b) => b.score-a.score);
+  const top = ranked[0]?.score;
+  const matches = ranked.filter(r => r.score === top).slice(0, 3);
+  if (matches.length) {
+    reply.replaceChildren(...matches.map(({entry}) => render(entry, arabic)));
+    return;
+  }
+  const fallback = ['','Try a term or a dashboard name','Try VIN, safety stock, purchasing, or contact.','جرّب اسم مصطلح أو داشبورد','جرّب VIN أو مخزون الأمان أو حاسبة الشراء أو التواصل.','index.html#contact'];
+  if (!entries) {
+    fallback[2] = 'The glossary could not load. Try reloading this page or open the glossary from the navigation.';
+    fallback[4] = 'تعذّر تحميل القاموس. حدّث الصفحة أو افتح القاموس من شريط التنقل.';
+  }
+  reply.replaceChildren(render(fallback, arabic));
+});
+document.querySelectorAll('.suggestions button').forEach(button => button.addEventListener('click', () => {
+  question.value = button.textContent;
+  form.requestSubmit();
+}));
+</script></body></html>
