@@ -43,14 +43,39 @@ const routes = [
   ['simulated real confidential synthetic بيانات تجريبية بيانات حقيقية بيانات فعلية', 'About the data', 'CarGo Automotive is a fictional demonstration. Its figures are simulated for educational purposes.', 'عن البيانات', 'CarGo Automotive نموذج افتراضي، والأرقام المعروضة تجريبية لأغراض تعليمية.', 'index.html#data-confidentiality'],
   ['dashboards dashboard داشبورد داشبوردات المشاريع لوحة التحكم', 'Dashboard gallery', 'Browse demonstrations covering inventory, demand forecasting, purchasing, profitability and supplier performance.', 'معرض الداشبوردات', 'استعرض أمثلة المخزون والتنبؤ بالطلب والشراء والربحية وأداء الموردين.', 'index.html#projects']
 ];
-const synonyms = {'Lead time':'مدة التوريد زمن التوريد مهلة التوريد','Stock coverage':'MOS months of stock شهور تغطية المخزون اشهر تغطية المخزون','Reorder point':'ROP حد اعادة الطلب','First-time fix':'FTF الاصلاح من اول مرة','Effective Labor Rate (ELR)':'effective labour rate'};
+const synonyms = {
+  'Lead time': ['مدة التوريد','زمن التوريد','مهلة التوريد','الطلبية بتوصل بعد قد ايه','القطعة بتوصل في قد ايه','بياخد وقت اد ايه عشان القطعة توصل','بيقعد قد ايه لحد ما الطلب يوصل','وقت وصول الطلبية','how long until parts arrive','time between ordering and delivery','supplier delivery time'],
+  'Stock coverage': ['MOS','months of stock','شهور تغطية المخزون','المخزون يكفيني كام شهر','المخزون هيكفي اد ايه','الرصيد يكفي لمدة قد ايه','how long will stock last'],
+  'Safety stock': ['مخزون احتياطي','استوك احتياطي','رصيد للطوارئ','كمية احتياطيه لتاخير المورد','احتياطي لو المورد اتاخر','buffer stock','inventory buffer','reserve for supplier delays'],
+  'Reorder point': ['ROP','حد اعادة الطلب','امتى اعمل طلبية جديدة','اطلب تاني امتى','عند انهي رصيد اعمل طلب','when should i reorder','stock level that triggers replenishment'],
+  'First-time fix': ['FTF','الاصلاح من اول مرة','حل العطل من اول زياره','repair on the first visit'],
+  'Effective Labor Rate (ELR)': ['effective labour rate'],
+  'Backorder': ['طلب مؤجل','طلب مستني القطعة','طلب قطع لسه متصرفش','outstanding customer order','unfulfilled order'],
+  'Stockout': ['القطعة خلصت','القطعه مش موجوده في المخزن','المخزون خلص','ran out of stock','out of stock'],
+  'Parts fill rate': ['نسبة تلبية طلبات القطع','كام طلب اتلبى من الموجود','نسبة تلبية الطلبات','percentage of demand fulfilled'],
+  'Fitment': ['القطعة تركب على العربية','القطعة تنفع للموديل','vehicle compatibility','does the part fit'],
+  'Landed cost': ['تكلفة القطعه لحد وصولها المصنع','التكلفة بعد الشحن والجمارك','total cost including freight and duties'],
+  'Inventory position': ['موقف المخزون بعد حساب الطلبيات','الرصيد بعد اللي في الطريق والطلبات المتأخرة','on hand plus on order minus backorders']
+};
+const routePhrases = [
+  ['ازاي اوصل لدكتور ابراهيم','اكلم حضرتك ازاي','عايز ابعت استفسار','how can i reach you','get in touch'],
+  ['اطلب كام قطعة','اشتري كام قطعة','ازاي احسب الطلبية','احسب كمية الشراء','عايز اعرف اطلب كام','how many units should i order','how much should i buy','how do i use the purchasing calculator'],
+  ['فين داشبورد المخزون','اشوف المخزون فين','show me the inventory dashboard'],
+  ['ازاي اتوقع الطلب','اتوقع المبيعات الجايه','forecast future demand'],
+  ['فين المؤشرات الادارية','show executive dashboard'],
+  ['فين التدفق النقدي','show cash flow'],
+  ['فين تحليل الربحيه','show sales and profit'],
+  ['ازاي اقارن الموردين','compare suppliers'],
+  ['الارقام دي حقيقيه','الداتا دي حقيقية','is this real data','are these actual figures'],
+  ['فين الرسومات','فين الداشبوردات','show all dashboards']
+];
 const question = document.getElementById('question');
 const reply = document.getElementById('reply');
 const form = document.getElementById('ask');
 function normalize(value) {
-  return value.toLowerCase().normalize('NFKC').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/[\u064b-\u065f\u0640]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  return value.toLowerCase().normalize('NFKC').replace(/[إأآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/[\u064b-\u065f\u0640]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 }
-const ignored = new Set(normalize('what is are the a an i do how can and of for to about please mean does ما ماذا معنى يعني هو هي ازاي كيف هل ايه في عن من على اريد عاوز ممكن').split(' '));
+const ignored = new Set(normalize('what is are the a an i do how can and of for to about please mean does ما ماذا معنى يعني هو هي ازاي كيف هل ايه في عن من على اريد عاوز عايز عايزه ممكن ليه ليك دي ده دة انا شرح تعريف فهمني tell explain me about show').split(' '));
 const glossary = fetch('glossary.html').then(response => {
   if (!response.ok) throw Error('Glossary unavailable');
   return response.text();
@@ -63,7 +88,7 @@ const glossary = fetch('glossary.html').then(response => {
     const englishDefinition = card.querySelector(':scope > p.english')?.textContent;
     if (!heading || !arabic || !arabicDefinition || !englishDefinition) return [];
     const section = card.closest('section');
-    return [[heading + ' ' + arabic + ' ' + (synonyms[heading] || ''), heading, englishDefinition, arabic, arabicDefinition, 'glossary.html' + (section.id ? '#' + section.id : '')]];
+    return [[heading + ' ' + arabic, heading, englishDefinition, arabic, arabicDefinition, 'glossary.html' + (section.id ? '#' + section.id : ''), [heading, arabic, ...(synonyms[heading] || [])]]];
   });
 }).catch(() => null);
 function textElement(tag, value) {
@@ -76,7 +101,7 @@ function render(entry, arabic) {
   article.dir = arabic ? 'rtl' : 'ltr';
   article.lang = arabic ? 'ar' : 'en';
   article.append(textElement('h2', entry[arabic ? 3 : 1]), textElement('p', entry[arabic ? 4 : 2]));
-  const link = textElement('a', arabic ? 'افتح الصفحة' : 'Open source page');
+  const link = textElement('a', arabic ? 'المصدر: افتح الصفحة' : 'Source: open page');
   link.href = entry[5];
   if (embedded) {
     link.target = '_blank';
@@ -94,19 +119,32 @@ form.addEventListener('submit', async event => {
   const tokens = [...new Set(normalize(input).split(' ').filter(word => word && !ignored.has(word)))];
   const entries = await glossary;
   if (id !== request) return;
-  const ranked = [...(entries || []), ...routes].map(entry => {
-    const names = normalize(entry[0]);
-    const hits = tokens.filter(token => names.split(' ').includes(token)).length;
-    const phrase = tokens.length > 1 && (' '+names+' ').includes(' '+tokens.join(' ')+' ');
-    return {entry, score: hits + (phrase ? 3 : 0), hits};
-  }).filter(r => r.hits && (r.hits >= 2 || tokens.length <= 2)).sort((a,b) => b.score-a.score);
-  const top = ranked[0]?.score;
-  const matches = ranked.filter(r => r.score === top).slice(0, 3);
-  if (matches.length) {
-    reply.replaceChildren(...matches.map(({entry}) => render(entry, arabic)));
+  const prompt = ' ' + normalize(input) + ' ';
+  const candidates = [...(entries || []), ...routes.map((route, index) => [...route, routePhrases[index]])];
+  const ranked = candidates.map(entry => {
+    const aliases = (entry[6] || []).map(normalize);
+    const words = new Set(normalize([entry[0], ...aliases].join(' ')).split(' '));
+    const hits = tokens.filter(token => words.has(token)).length;
+    const longestPhrase = aliases.reduce((best, alias) => {
+      return alias && prompt.includes(' ' + alias + ' ') ? Math.max(best, alias.split(' ').length) : best;
+    }, 0);
+    const exactness = tokens.length ? hits / tokens.length : 0;
+    const accepted = longestPhrase > 0 || (hits > 0 && exactness >= 0.6);
+    return {entry, accepted, score: longestPhrase * 5 + hits + exactness};
+  }).filter(result => result.accepted).sort((a, b) => b.score-a.score);
+  if (ranked.length) {
+    const best = ranked[0].score;
+    const matches = ranked.filter(result => result.score === best);
+    const answers = matches.slice(0, 3).map(({entry}) => render(entry, arabic));
+    if (matches.length > 1) {
+      const promptForChoice = textElement('p', arabic ? 'لقيت أكتر من معنى محتمل. اكتب اسم المصطلح أو حدّد الداشبورد المقصود.' : 'Several topics match. Enter a term or name the dashboard you mean.');
+      promptForChoice.dir = arabic ? 'rtl' : 'ltr';
+      answers.unshift(promptForChoice);
+    }
+    reply.replaceChildren(...answers);
     return;
   }
-  const fallback = ['','Try a term or a dashboard name','Try VIN, safety stock, purchasing, or contact.','جرّب اسم مصطلح أو داشبورد','جرّب VIN أو مخزون الأمان أو حاسبة الشراء أو التواصل.','index.html#contact'];
+  const fallback = ['','Try a term or a dashboard name','I couldn’t find a clear answer in the site content. Try a specific term or dashboard name, such as VIN, safety stock, or purchasing.','جرّب اسم مصطلح أو داشبورد','ملقيتش إجابة واضحة في محتوى الموقع. جرّب اسم مصطلح أو داشبورد محدد، زي مخزون الأمان أو حاسبة الشراء.','index.html#contact'];
   if (!entries) {
     fallback[2] = 'The glossary could not load. Try reloading this page or open the glossary from the navigation.';
     fallback[4] = 'تعذّر تحميل القاموس. حدّث الصفحة أو افتح القاموس من شريط التنقل.';
