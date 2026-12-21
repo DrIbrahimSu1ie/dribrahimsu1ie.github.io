@@ -4,6 +4,7 @@
 <meta name="description" content="Ask about automotive spare parts terminology and explore the portfolio dashboards in Arabic or English.">
 <style>
 :root{color-scheme:dark;--bg:#0b1423;--panel:#132238;--ink:#edf5ff;--muted:#a9bdd2;--accent:#65d7f4;--line:#294057}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 system-ui,sans-serif}a{color:var(--accent)}header{border-bottom:1px solid var(--line)}nav,main{width:min(760px,calc(100% - 32px));margin:auto}nav{padding:18px 0;display:flex;gap:18px;justify-content:space-between;flex-wrap:wrap}main{padding:34px 0}h1{font-size:clamp(28px,6vw,52px);line-height:1.15;margin:0 0 10px}h2{font-size:1.1rem;margin:0 0 8px}p{margin:0 0 8px;color:var(--muted)}form{margin-top:24px}label{display:block;font-weight:700}input,button{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:10px 12px}input{flex:1;min-width:0}button{cursor:pointer}.row{display:flex;gap:8px;flex-wrap:wrap;margin:7px 0 12px}.submit{background:var(--accent);color:#0b1423;font-weight:700}.suggestions button{font-size:.9rem}.reply article{padding:16px;border:1px solid var(--line);background:var(--panel);border-radius:12px;margin-top:12px}.reply article a{display:inline-block;margin-top:5px}input:focus-visible,button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.embedded header,.embedded h1{display:none}.embedded main{width:calc(100% - 24px);padding:14px 0}.embedded form{margin-top:12px}.embedded .suggestions{gap:5px}.embedded .suggestions button{padding:6px 9px}
 </style></head>
 <body><header><nav><a href="index.html">Portfolio · الموقع الرئيسي</a><a href="glossary.html">Glossary · المصطلحات</a></nav></header>
 <main>
@@ -23,6 +24,13 @@
 <div id="reply" class="reply" aria-live="polite" aria-atomic="true"></div>
 </main>
 <script>
+const embedded = window !== window.top && new URLSearchParams(location.search).get('embed') === '1';
+if (embedded) {
+  document.body.classList.add('embedded');
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') window.parent.postMessage('portfolio-assistant-close', location.origin);
+  });
+}
 const routes = [
   ['contact get in touch freelance collaboration project consulting تواصل اتواصل التواصل لينكدين خدمات', 'Contact and collaboration', 'Use the Contact section to reach Dr. Ibrahim ElSayed about an analytics or consulting project.', 'التواصل والتعاون', 'تقدر تتواصل مع د. إبراهيم السيد من قسم التواصل لمناقشة مشروع تحليل بيانات أو استشارة.', 'index.html#contact'],
   ['purchasing calculator procurement suggested quantity reorder order quantity purchase planning replenishment كمية الطلب الطلبية حاسبة الشراء الشراء مشتريات توريد الطلب', 'Purchasing calculator', 'Open Purchasing and enter monthly demand, lead time, review cycle, safety stock, on-hand stock, open orders, backorders and unit cost. The calculator shows a suggested quantity and budget using simulated data.', 'حاسبة الشراء', 'افتح تبويب الشراء وأدخل الطلب الشهري ومهلة التوريد ودورة المراجعة ومخزون الأمان والرصيد والطلبات المفتوحة والمؤجلة وتكلفة الوحدة. تظهر الكمية المقترحة والميزانية باستخدام بيانات تجريبية.', 'dashboard.html?tab=Purchasing'],
@@ -70,6 +78,10 @@ function render(entry, arabic) {
   article.append(textElement('h2', entry[arabic ? 3 : 1]), textElement('p', entry[arabic ? 4 : 2]));
   const link = textElement('a', arabic ? 'افتح الصفحة' : 'Open source page');
   link.href = entry[5];
+  if (embedded) {
+    link.target = '_blank';
+    link.rel = 'noopener';
+  }
   article.append(link);
   return article;
 }
@@ -105,4 +117,4 @@ document.querySelectorAll('.suggestions button').forEach(button => button.addEve
   question.value = button.textContent;
   form.requestSubmit();
 }));
-</script></body></html>
+</script><script defer src="assistant-widget.js"></script></body></html>
