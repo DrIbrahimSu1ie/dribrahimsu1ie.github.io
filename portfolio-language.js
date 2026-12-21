@@ -5,7 +5,7 @@
   const isDashboard = path === 'dashboard.html';
   const isEmbedded = window !== window.top;
   const preference = 'portfolio_language_v1';
-  const englishToArabic = new Map([...dictionaries.home, ...dictionaries.dash, ...dictionaries.chrome, ["Glossary","المصطلحات"]]);
+  const englishToArabic = new Map([...dictionaries.home, ...dictionaries.dash, ...dictionaries.chrome, ["Glossary","المصطلحات"], ["Articles & Case Studies","المقالات ودراسات الحالة"]]);
   const arabicToEnglish = new Map(dictionaries.glossary);
   const originalText = new WeakMap();
   const originalAttributes = new WeakMap();
