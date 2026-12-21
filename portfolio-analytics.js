@@ -49,7 +49,7 @@
     track("page_view", { page_location: location.origin + location.pathname, page_title: dashboard ? "Dashboard gallery" : document.title });
     if (dashboard) {
       const activeButton = document.querySelector("#nav button.active");
-      const name = activeButton?.textContent.trim() || new URLSearchParams(location.search).get("tab");
+      const name = activeButton?.dataset.tab || activeButton?.textContent.trim() || new URLSearchParams(location.search).get("tab");
       window.portfolioDashboardOpened(tabs.includes(name) ? name : tabs[0]);
     } else if ("IntersectionObserver" in window) {
       const observer = new IntersectionObserver(entries => {
@@ -96,5 +96,7 @@
   const saved = readChoice();
   panel.hidden = saved !== null;
   document.body.append(settings, panel);
+  window.portfolioLanguage?.apply(settings);
+  window.portfolioLanguage?.apply(panel);
   if (saved === "allow") start();
 })();
