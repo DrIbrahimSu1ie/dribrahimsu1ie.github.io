@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dribrahimsu1ie.github.io/sitemap.xml
