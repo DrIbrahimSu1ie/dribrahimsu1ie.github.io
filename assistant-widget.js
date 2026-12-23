@@ -57,3 +57,10 @@
   if (document.querySelector('script[data-owner-identity]') || document.getElementById('portfolio-owner-rights')) return;
   const script=document.createElement('script');script.dataset.ownerIdentity='1';script.src=new URL('site-identity.js?v=20261223-2', document.currentScript.src).href;document.head.append(script);
 })();
+
+/* Week 1 shared navigation on the dashboard, without changing its calculations. */
+(() => {
+  if (window !== window.top || !location.pathname.endsWith('/dashboard.html')) return;
+  const src = new URL('week1-navigation.js?v=1', document.currentScript.src).href;
+  const script = document.createElement('script'); script.src = src; document.head.append(script);
+})();
