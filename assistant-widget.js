@@ -52,3 +52,8 @@
         event.data === 'portfolio-assistant-close') setOpen(false);
   });
 })();
+/* Apply the shared identity on the standalone dashboard and any older linked page. */
+(() => {
+  if (document.querySelector('script[data-owner-identity]') || document.getElementById('portfolio-owner-rights')) return;
+  const script=document.createElement('script');script.dataset.ownerIdentity='1';script.src=new URL('site-identity.js?v=20261223', document.currentScript.src).href;document.head.append(script);
+})();
