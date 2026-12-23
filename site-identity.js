@@ -15,8 +15,8 @@
     #portfolio-owner-byline .owner-url,#portfolio-owner-rights .owner-url{display:block;direction:ltr;text-align:center}
     @media screen{#portfolio-owner-byline{display:none!important}}
     @page{margin:24mm 13mm 23mm;
-      @top-center{content:"Dr. Ibrahim ElSayed | Business Analytics\\A https://dribrahimsu1ie.github.io/";white-space:pre-wrap;font:700 9pt Arial,sans-serif;color:#173047;vertical-align:middle;border-bottom:0.5pt solid #809cae}
-      @bottom-center{content:"© 2026 Dr. Ibrahim ElSayed — All rights reserved | جميع الحقوق محفوظة\\A No unauthorized reproduction or distribution • " "Page " counter(page);white-space:pre-wrap;font:8pt Arial,sans-serif;color:#173047;vertical-align:middle;border-top:0.5pt solid #809cae}
+      @top-center{content:"Dr. Ibrahim ElSayed، Business Analytics\\A https://dribrahimsu1ie.github.io/";white-space:pre-wrap;font:700 9pt Arial,sans-serif;color:#173047;vertical-align:middle;border-bottom:0.5pt solid #809cae}
+      @bottom-center{content:"© 2026 Dr. Ibrahim ElSayed — All rights reserved، جميع الحقوق محفوظة\\A No unauthorized reproduction or distribution • " "Page " counter(page);white-space:pre-wrap;font:8pt Arial,sans-serif;color:#173047;vertical-align:middle;border-top:0.5pt solid #809cae}
     }
     @media print{
       #portfolio-chat,#portfolio-language-switch,.portfolio-language-switch{display:none!important}
@@ -32,14 +32,14 @@
   const byline=document.createElement('aside');
   byline.id='portfolio-owner-byline';
   if(embed)byline.classList.add('owner-embed');
-  byline.setAttribute('aria-label','Author and website identity | هوية المؤلف والموقع');
-  byline.innerHTML='<strong>د. إبراهيم السيد | Dr. Ibrahim ElSayed</strong><br>الموقع المهني لتحليل الأعمال | Business Analytics <a class="owner-url" href="'+site+'">'+site+'</a>';
+  byline.setAttribute('aria-label','Author and website identity، هوية المؤلف والموقع');
+  byline.innerHTML='<strong>د. إبراهيم السيد، Dr. Ibrahim ElSayed</strong><br>الموقع المهني لتحليل الأعمال، Business Analytics <a class="owner-url" href="'+site+'">'+site+'</a>';
   const heading=document.querySelector('article h1')||document.querySelector('main h1')||document.querySelector('header h1');
   const main=document.querySelector('main');
   if(heading)heading.after(byline);else if(main)main.prepend(byline);else document.body.prepend(byline);
   const rights=document.createElement('aside');
   rights.id='portfolio-owner-rights';
-  rights.setAttribute('aria-label','Copyright and intellectual property | حقوق النشر والملكية الفكرية');
-  rights.innerHTML='<strong>© 2026 د. إبراهيم السيد | Dr. Ibrahim ElSayed — جميع الحقوق محفوظة | All rights reserved.</strong><p lang="ar" dir="rtl">لا يجوز إعادة نشر أو نسخ أو توزيع أو تداول أي جزء من المحتوى الأصلي لهذا الموقع، بما في ذلك المقالات والتقارير والأدوات التفاعلية والمواد التحليلية، دون الحصول على إذن كتابي مسبق من صاحب الموقع، مع مراعاة الاستثناءات التي يجيزها القانون. وتظل حقوق المواد والمراجع المملوكة لأطراف أخرى محفوظة لأصحابها.</p><p lang="en" dir="ltr">No original content from this website, including articles, reports, interactive tools and analytical materials, may be reproduced, republished, distributed or circulated without the prior written permission of the website owner, except as permitted by applicable law. Third-party materials and references remain the property of their respective rights holders.</p><strong>Dr. Ibrahim ElSayed | Business Analytics</strong><a class="owner-url" href="'+site+'">'+site+'</a>';
+  rights.setAttribute('aria-label','Copyright and intellectual property، حقوق النشر والملكية الفكرية');
+  rights.innerHTML='<strong>© 2026 د. إبراهيم السيد، Dr. Ibrahim ElSayed — جميع الحقوق محفوظة، All rights reserved.</strong><p lang="ar" dir="rtl">لا يجوز إعادة نشر أو نسخ أو توزيع أو تداول أي جزء من المحتوى الأصلي لهذا الموقع، بما في ذلك المقالات والتقارير والأدوات التفاعلية والمواد التحليلية، دون الحصول على إذن كتابي مسبق من صاحب الموقع، مع مراعاة الاستثناءات التي يجيزها القانون. وتظل حقوق المواد والمراجع المملوكة لأطراف أخرى محفوظة لأصحابها.</p><p lang="en" dir="ltr">No original content from this website, including articles, reports, interactive tools and analytical materials, may be reproduced, republished, distributed or circulated without the prior written permission of the website owner, except as permitted by applicable law. Third-party materials and references remain the property of their respective rights holders.</p><strong>Dr. Ibrahim ElSayed، Business Analytics</strong><a class="owner-url" href="'+site+'">'+site+'</a>';
   const footer=document.querySelector('footer');if(footer)footer.after(rights);else document.body.append(rights);
 })();
