@@ -13,7 +13,7 @@
     #portfolio-owner-rights p{margin:8px 0;color:#173047;line-height:1.65;text-align:start}
     #portfolio-owner-byline a,#portfolio-owner-rights a{color:#005c83;text-decoration:underline;font:inherit}
     #portfolio-owner-byline .owner-url,#portfolio-owner-rights .owner-url{display:block;direction:ltr;text-align:center}
-    @media screen{#portfolio-owner-byline.owner-embed{display:none}}
+    @media screen{#portfolio-owner-byline{display:none!important}}
     @page{margin:24mm 13mm 23mm;
       @top-center{content:"Dr. Ibrahim ElSayed | Business Analytics\\A https://dribrahimsu1ie.github.io/";white-space:pre-wrap;font:700 9pt Arial,sans-serif;color:#173047;vertical-align:middle;border-bottom:0.5pt solid #809cae}
       @bottom-center{content:"© 2026 Dr. Ibrahim ElSayed — All rights reserved | جميع الحقوق محفوظة\\A No unauthorized reproduction or distribution • " "Page " counter(page);white-space:pre-wrap;font:8pt Arial,sans-serif;color:#173047;vertical-align:middle;border-top:0.5pt solid #809cae}
