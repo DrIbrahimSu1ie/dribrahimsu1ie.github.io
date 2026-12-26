@@ -18,8 +18,11 @@
     .portfolio-owner-visual::before{content:"Dr. Ibrahim El-Sayed · dribrahimsu1ie.github.io";position:absolute;left:0;right:0;bottom:2px;text-align:center;font:600 clamp(8px,1.2vw,10px)/1.2 Arial,sans-serif;color:#31556d;pointer-events:none;z-index:4;overflow:hidden}
     .portfolio-owner-caption{display:block;font:600 11px/1.5 Arial,Tahoma,sans-serif;color:#31556d;padding:5px 4px;text-align:center;direction:ltr;overflow-wrap:anywhere}
     .portfolio-owner-caption a{color:inherit}
-    @media(max-width:600px){
-      .portfolio-owner-caption{box-sizing:border-box;position:sticky;left:0;width:min(100%,calc(100vw - 76px));max-width:100%;margin:0;text-align:center;white-space:normal}
+    .portfolio-owner-mobile-credit{display:none}
+    @media screen and (max-width:600px){
+      .portfolio-owner-caption{display:none}
+      .portfolio-owner-mobile-credit{display:block;box-sizing:border-box;max-width:100%;font:600 11px/1.5 Arial,Tahoma,sans-serif;color:#31556d;padding:5px 4px;text-align:center;direction:ltr;white-space:normal;overflow-wrap:anywhere}
+      .portfolio-owner-mobile-credit a{color:inherit}
       table.portfolio-owner-mark::after{left:min(50%,calc((100vw - 76px)/2));font-size:16px}
     }
     @media print{.portfolio-owner-mark::after{color:rgba(49,85,109,.22)!important;print-color-adjust:exact}.portfolio-owner-visual::before{color:#173047}}
@@ -58,7 +61,9 @@
   // Attribution is presentation-only. No calculator formulas or data changed.
   // Dynamic tables/charts are branded again after re-rendering.
   const visualSelector='#chart,#bars,.js-plotly-plot';
+  const mobileCredits=new Map();
   function mark(){
+    for(const [table,credit] of mobileCredits){if(!table.isConnected){credit.remove();mobileCredits.delete(table);}}
     for (const table of document.querySelectorAll('table')) {
       table.classList.add('portfolio-owner-mark');
       const caption=table.caption||table.createCaption();
@@ -69,6 +74,17 @@
         const link=document.createElement('a');link.href=site;link.textContent='dribrahimsu1ie.github.io';
         credit.append(link,' · © '+new Date().getFullYear()+' All rights reserved.');
         caption.append(credit);
+      }
+      if(!mobileCredits.has(table)){
+        const copy=caption.querySelector('.portfolio-owner-caption').cloneNode(true);
+        copy.className='portfolio-owner-mobile-credit';
+        let target=table;
+        for(let p=table.parentElement;p&&p!==document.body;p=p.parentElement){
+          if(/auto|scroll|hidden/.test(getComputedStyle(p).overflowX)){target=p;break;}
+          if(p.matches('section,article,main'))break;
+        }
+        target.before(copy);
+        mobileCredits.set(table,copy);
       }
     }
     // Miniature homepage graphs are real SVGs: put attribution inside the SVG.
