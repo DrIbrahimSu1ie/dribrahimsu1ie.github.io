@@ -3,6 +3,33 @@
   if (document.getElementById('portfolio-owner-style')) return;
   const embed = window !== window.top && new URLSearchParams(location.search).get('embed') === '1';
   const site = 'https://dribrahimsu1ie.github.io/';
+  const siteName = 'Automotive Business Analytics';
+  const domain = 'dribrahimsu1ie.github.io';
+  const owner = 'Dr. Ibrahim El-Sayed';
+  const year = new Date().getFullYear();
+  const allowedModes = new Set(['owner','site-only','preserve']);
+  const validMode = value => allowedModes.has(value) ? value : 'owner';
+  const pageMode = validMode(document.querySelector('meta[name="portfolio-attribution"]')?.content);
+  function modeFor(node) {
+    return validMode(node?.closest?.('[data-portfolio-attribution]')?.getAttribute('data-portfolio-attribution') || pageMode);
+  }
+  function creditFor(mode) {
+    return mode === 'owner' ? {mark:owner,credit:owner+' · '+domain+' · © '+year,rights:'© '+year+' '+owner+' · All rights reserved.'}
+      : mode === 'site-only' ? {mark:siteName,credit:siteName+' · '+domain,rights:'Published on '+domain+' · Original authors retain their rights.'}
+      : {mark:'',credit:'',rights:''};
+  }
+  const pageCredit=creditFor(pageMode);
+  // One policy for screen, print and generated downloads. Existing author metadata
+  // is not replaced; external authors must be named by the article itself.
+  window.portfolioAttribution=Object.freeze({
+    modeFor, creditFor, site, siteName, owner,
+    csvRows(node) {
+      const mode=modeFor(node);
+      if(mode==='preserve')return [];
+      if(mode==='site-only')return [['Published on',siteName],['Website',site],['Rights','Original authors retain their rights.']];
+      return [['Author',owner],['Website',site],['Copyright','© '+year+' '+owner+'. All rights reserved. No unauthorized reproduction or distribution, except as permitted by law.']];
+    }
+  });
   const css = document.createElement('style');
   css.id = 'portfolio-owner-style';
   css.textContent = `
@@ -14,8 +41,8 @@
     #portfolio-owner-byline a,#portfolio-owner-rights a{color:#005c83;text-decoration:underline;font:inherit}
     #portfolio-owner-byline .owner-url,#portfolio-owner-rights .owner-url{display:block;direction:ltr;text-align:center}
     .portfolio-owner-mark{position:relative!important}
-    .portfolio-owner-mark::after{content:"Dr. Ibrahim El-Sayed";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-20deg);font:700 clamp(12px,2.3vw,27px)/1 Arial,sans-serif;color:rgba(49,85,109,.16);white-space:nowrap;pointer-events:none;z-index:4}
-    .portfolio-owner-visual::before{content:"Dr. Ibrahim El-Sayed · dribrahimsu1ie.github.io";position:absolute;left:0;right:0;bottom:2px;text-align:center;font:600 clamp(8px,1.2vw,10px)/1.2 Arial,sans-serif;color:#31556d;pointer-events:none;z-index:4;overflow:hidden}
+    .portfolio-owner-mark::after{content:attr(data-owner-watermark);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-20deg);font:700 clamp(12px,2.3vw,27px)/1 Arial,sans-serif;color:rgba(49,85,109,.16);white-space:nowrap;pointer-events:none;z-index:4}
+    .portfolio-owner-visual::before{content:attr(data-owner-credit);position:absolute;left:0;right:0;bottom:2px;text-align:center;font:600 clamp(8px,1.2vw,10px)/1.2 Arial,sans-serif;color:#31556d;pointer-events:none;z-index:4;overflow:hidden}
     .portfolio-owner-caption{display:block;font:600 11px/1.5 Arial,Tahoma,sans-serif;color:#31556d;padding:5px 4px;text-align:center;direction:ltr;overflow-wrap:anywhere}
     .portfolio-owner-caption a{color:inherit}
     .portfolio-owner-mobile-credit{display:none}
@@ -26,10 +53,15 @@
       table.portfolio-owner-mark::after{left:min(50%,calc((100vw - 76px)/2));font-size:16px}
     }
     @media print{.portfolio-owner-mark::after{color:rgba(49,85,109,.22)!important;print-color-adjust:exact}.portfolio-owner-visual::before{color:#173047}}
-    @media screen{#portfolio-owner-byline{display:none!important}}
+    .portfolio-print-watermark{display:none}
+    @media screen{#portfolio-owner-byline{display:none!important}body.portfolio-article #portfolio-owner-byline{display:block!important}}
+    @media print{.portfolio-print-watermark{display:block;position:fixed;top:47%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);color:rgba(49,85,109,.14);font:700 24pt Arial,sans-serif;white-space:nowrap;pointer-events:none;z-index:100;print-color-adjust:exact}}
+    .portfolio-article-mark::after{opacity:.55}
+    .portfolio-image-mark{position:relative!important}
+    .portfolio-image-mark::after{content:attr(data-owner-watermark);position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-20deg);font:700 clamp(12px,2.5vw,24px) Arial,sans-serif;color:rgba(255,255,255,.65);text-shadow:0 1px 3px #173047;pointer-events:none;white-space:nowrap;z-index:2}
     @page{margin:24mm 13mm 23mm;
-      @top-center{content:"Dr. Ibrahim El-Sayed، Business Analytics\\A https://dribrahimsu1ie.github.io/";white-space:pre-wrap;font:700 9pt Arial,sans-serif;color:#173047;vertical-align:middle;border-bottom:0.5pt solid #809cae}
-      @bottom-center{content:"© 2026 Dr. Ibrahim El-Sayed — All rights reserved، جميع الحقوق محفوظة\\A No unauthorized reproduction or distribution • " "Page " counter(page);white-space:pre-wrap;font:8pt Arial,sans-serif;color:#173047;vertical-align:middle;border-top:0.5pt solid #809cae}
+      @top-center{content:"${pageMode==="preserve"?"":pageCredit.credit}\\A ${pageMode==="preserve"?"":site}";white-space:pre-wrap;font:700 9pt Arial,sans-serif;color:#173047;vertical-align:middle;border-bottom:0.5pt solid #809cae}
+      @bottom-center{content:"${pageMode==="preserve"?"":pageCredit.rights}\\A " "Page " counter(page);white-space:pre-wrap;font:8pt Arial,sans-serif;color:#173047;vertical-align:middle;border-top:0.5pt solid #809cae}
     }
     @media print{
       #portfolio-chat,#portfolio-language-switch,.portfolio-language-switch{display:none!important}
@@ -39,40 +71,59 @@
       #portfolio-owner-byline{font-size:10pt}
     }`;
   document.head.append(css);
-  if (!document.querySelector('meta[name="author"]')) {
+  if(pageMode!=='preserve'&&!document.querySelector('meta[name="publisher"]')){const meta=document.createElement('meta');meta.name='publisher';meta.content=siteName;document.head.append(meta);}
+  if (pageMode==='owner' && !document.querySelector('meta[name="author"]')) {
     const meta=document.createElement('meta');meta.name='author';meta.content='Dr. Ibrahim El-Sayed';document.head.append(meta);
   }
+  if(document.querySelector('article h1') || /5s-warehouse\.html$/.test(location.pathname))document.body.classList.add('portfolio-article');
+  if(pageMode!=='preserve'){
+    const printMark=document.createElement('div');printMark.className='portfolio-print-watermark';printMark.setAttribute('aria-hidden','true');printMark.textContent=pageCredit.mark;document.body.append(printMark);
+  }
   const existingRights=document.getElementById('portfolio-owner-rights');
-  if (!existingRights && !document.getElementById('portfolio-owner-byline')) {
+  if(pageMode!=='owner'){
+    existingRights?.remove();document.getElementById('portfolio-owner-byline')?.remove();
+  }
+  if (pageMode!=='preserve' && (!existingRights || pageMode!=='owner') && !document.getElementById('portfolio-owner-byline')) {
   const byline=document.createElement('aside');
   byline.id='portfolio-owner-byline';
   if(embed)byline.classList.add('owner-embed');
   byline.setAttribute('aria-label','Author and website identity، هوية المؤلف والموقع');
   byline.innerHTML='<strong>د. إبراهيم السيد، Dr. Ibrahim El-Sayed</strong><br>الموقع المهني لتحليل الأعمال، Business Analytics <a class="owner-url" href="'+site+'">'+site+'</a>';
+  if(pageMode==='site-only')byline.innerHTML='<strong>Published on '+siteName+'، نُشر على الموقع</strong><a class="owner-url" href="'+site+'">'+site+'</a>';
   const heading=document.querySelector('article h1')||document.querySelector('main h1')||document.querySelector('header h1');
   const main=document.querySelector('main');
   if(heading)heading.after(byline);else if(main)main.prepend(byline);else document.body.prepend(byline);
   const rights=document.createElement('aside');
   rights.id='portfolio-owner-rights';
   rights.setAttribute('aria-label','Copyright and intellectual property، حقوق النشر والملكية الفكرية');
-  rights.innerHTML='<strong>© 2026 د. إبراهيم السيد، Dr. Ibrahim El-Sayed — جميع الحقوق محفوظة، All rights reserved.</strong><p lang="ar" dir="rtl">لا يجوز إعادة نشر أو نسخ أو توزيع أو تداول أي جزء من المحتوى الأصلي لهذا الموقع، بما في ذلك المقالات والتقارير والأدوات التفاعلية والمواد التحليلية، دون الحصول على إذن كتابي مسبق من صاحب الموقع، مع مراعاة الاستثناءات التي يجيزها القانون. وتظل حقوق المواد والمراجع المملوكة لأطراف أخرى محفوظة لأصحابها.</p><p lang="en" dir="ltr">No original content from this website, including articles, reports, interactive tools and analytical materials, may be reproduced, republished, distributed or circulated without the prior written permission of the website owner, except as permitted by applicable law. Third-party materials and references remain the property of their respective rights holders.</p><strong>Dr. Ibrahim El-Sayed، Business Analytics</strong><a class="owner-url" href="'+site+'">'+site+'</a>';
+  rights.innerHTML='<strong>© '+year+' د. إبراهيم السيد، Dr. Ibrahim El-Sayed — جميع الحقوق محفوظة، All rights reserved.</strong><p lang="ar" dir="rtl">لا يجوز إعادة نشر أو نسخ أو توزيع أو تداول أي جزء من المحتوى الأصلي لهذا الموقع، بما في ذلك المقالات والتقارير والأدوات التفاعلية والمواد التحليلية، دون الحصول على إذن كتابي مسبق من صاحب الموقع، مع مراعاة الاستثناءات التي يجيزها القانون. وتظل حقوق المواد والمراجع المملوكة لأطراف أخرى محفوظة لأصحابها.</p><p lang="en" dir="ltr">No original content from this website, including articles, reports, interactive tools and analytical materials, may be reproduced, republished, distributed or circulated without the prior written permission of the website owner, except as permitted by applicable law. Third-party materials and references remain the property of their respective rights holders.</p><strong>Dr. Ibrahim El-Sayed، Business Analytics</strong><a class="owner-url" href="'+site+'">'+site+'</a>';
+  if(pageMode==='site-only')rights.innerHTML='<strong>Published on '+siteName+'، نُشر على الموقع</strong><p lang="ar" dir="rtl">حقوق المحتوى الأصلي محفوظة لمؤلفه أو لأصحاب الحقوق. النشر هنا لا يعني انتقال حقوق التأليف للموقع.</p><p lang="en" dir="ltr">Original authors and rights holders retain their rights. Publication here does not transfer authorship or ownership to the website.</p><a class="owner-url" href="'+site+'">'+site+'</a>';
   const footer=document.querySelector('footer');if(footer)footer.after(rights);else document.body.append(rights);
   }
   // Attribution is presentation-only. No calculator formulas or data changed.
   // Dynamic tables/charts are branded again after re-rendering.
-  const visualSelector='#chart,#bars,.js-plotly-plot';
+  const visualSelector='#chart,#bars,.js-plotly-plot,[data-portfolio-visual]';
+  function applyMark(element, className) {
+    const mode=modeFor(element),credit=creditFor(mode);
+    if(mode==='preserve')return false;
+    element.classList.add(className);
+    element.dataset.ownerWatermark=credit.mark;
+    element.dataset.ownerCredit=credit.credit;
+    return true;
+  }
   const mobileCredits=new Map();
   function mark(){
     for(const [table,credit] of mobileCredits){if(!table.isConnected){credit.remove();mobileCredits.delete(table);}}
     for (const table of document.querySelectorAll('table')) {
-      table.classList.add('portfolio-owner-mark');
+      if(!applyMark(table,'portfolio-owner-mark'))continue;
+      const mode=modeFor(table),creditInfo=creditFor(mode);
       const caption=table.caption||table.createCaption();
       if(!caption.querySelector('.portfolio-owner-caption')){
         const credit=document.createElement('span');
         credit.className='portfolio-owner-caption';
-        credit.append('Dr. Ibrahim El-Sayed · ');
+        credit.append((mode==='owner'?owner:siteName)+' · ');
         const link=document.createElement('a');link.href=site;link.textContent='dribrahimsu1ie.github.io';
-        credit.append(link,' · © '+new Date().getFullYear()+' All rights reserved.');
+        credit.append(link,' · '+creditInfo.rights);
         caption.append(credit);
       }
       if(!mobileCredits.has(table)){
@@ -89,18 +140,28 @@
     }
     // Miniature homepage graphs are real SVGs: put attribution inside the SVG.
     for (const svg of document.querySelectorAll('#projects #cards svg,#cards svg')) {
-      if(svg.querySelector('.portfolio-owner-svg-credit')) continue;
+      if(modeFor(svg)==='preserve'||svg.querySelector('.portfolio-owner-svg-credit')) continue;
       const ns='http://www.w3.org/2000/svg', box=svg.viewBox.baseVal;
       if(!box.width||!box.height) continue;
       const credit=document.createElementNS(ns,'g');credit.setAttribute('class','portfolio-owner-svg-credit');credit.setAttribute('pointer-events','none');
       const text=document.createElementNS(ns,'text');
       const x=box.x+box.width/2,y=box.y+box.height/2;
       for(const [k,v] of Object.entries({x,y,'text-anchor':'middle','font-size':14,'font-family':'Arial,sans-serif','font-weight':'700',fill:'#31556d',opacity:.30,transform:'rotate(-20 '+x+' '+y+')'}))text.setAttribute(k,v);
-      text.textContent='Dr. Ibrahim El-Sayed';credit.append(text);svg.append(credit);
+      text.textContent=creditFor(modeFor(svg)).mark;credit.append(text);svg.append(credit);
+    }
+    for(const figure of document.querySelectorAll('figure:has(img),[data-portfolio-image]')){
+      // Illustrations with uncertain third-party ownership receive publisher credit only unless
+      // the author explicitly identifies the image as original.
+      if(modeFor(figure)==='preserve')continue;
+      const mode=figure.closest('[data-portfolio-attribution]')?modeFor(figure):'site-only';
+      figure.classList.add('portfolio-image-mark');figure.dataset.ownerWatermark=creditFor(mode).mark;
+    }
+    for(const article of document.querySelectorAll('article:has(h1),[data-portfolio-article]')){
+      if(applyMark(article,'portfolio-owner-mark'))article.classList.add('portfolio-article-mark');
     }
     for (const visual of document.querySelectorAll(visualSelector)) {
       if (visual.closest('.portfolio-owner-visual') && !visual.classList.contains('portfolio-owner-visual')) continue;
-      visual.classList.add('portfolio-owner-mark','portfolio-owner-visual');
+      if(applyMark(visual,'portfolio-owner-mark'))visual.classList.add('portfolio-owner-visual');
     }
   }
   mark();
