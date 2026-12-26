@@ -18,6 +18,10 @@
     .portfolio-owner-visual::before{content:"Dr. Ibrahim El-Sayed · dribrahimsu1ie.github.io";position:absolute;left:0;right:0;bottom:2px;text-align:center;font:600 clamp(8px,1.2vw,10px)/1.2 Arial,sans-serif;color:#31556d;pointer-events:none;z-index:4;overflow:hidden}
     .portfolio-owner-caption{display:block;font:600 11px/1.5 Arial,Tahoma,sans-serif;color:#31556d;padding:5px 4px;text-align:center;direction:ltr;overflow-wrap:anywhere}
     .portfolio-owner-caption a{color:inherit}
+    @media(max-width:600px){
+      .portfolio-owner-caption{box-sizing:border-box;position:sticky;left:0;width:min(100%,calc(100vw - 76px));max-width:100%;margin:0;text-align:center;white-space:normal}
+      table.portfolio-owner-mark::after{left:min(50%,calc((100vw - 76px)/2));font-size:16px}
+    }
     @media print{.portfolio-owner-mark::after{color:rgba(49,85,109,.22)!important;print-color-adjust:exact}.portfolio-owner-visual::before{color:#173047}}
     @media screen{#portfolio-owner-byline{display:none!important}}
     @page{margin:24mm 13mm 23mm;
