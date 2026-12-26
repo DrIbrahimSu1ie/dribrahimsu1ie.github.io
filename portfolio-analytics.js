@@ -1,5 +1,11 @@
 (() => {
   "use strict";
+  // Load the same attribution layer on dashboard and 5S pages that do not include it directly.
+  if (!document.querySelector('script[src*="site-identity.js"]') && !document.getElementById("portfolio-owner-style")) {
+    const ownerScript=document.createElement("script");
+    ownerScript.src="site-identity.js?v=20261226-watermark";
+    document.head.append(ownerScript);
+  }
   const measurementId = "G-10NKQJWS91";
   if (!/^G-[A-Z0-9]+$/.test(measurementId)) return;
 
