@@ -21,6 +21,10 @@
     @keyframes portfolio-news{from{transform:translateX(0)}to{transform:translateX(-50%)}}
     @media(max-width:600px){.portfolio-updates-label{padding:9px 8px;font-size:12px}.portfolio-updates-group a{padding:8px 14px;font-size:12px}.portfolio-updates-toggle{padding:8px 6px}}
     @media(prefers-reduced-motion:reduce){.portfolio-updates-track{animation:none;display:block;width:auto}.portfolio-updates-window{overflow-x:auto}.portfolio-updates-group[aria-hidden="true"]{display:none}.portfolio-updates-toggle{display:none}}
+    .portfolio-new-badge{display:inline-block;vertical-align:middle;margin-inline-start:8px;border-radius:5px;padding:3px 7px;background:#f9c74f;color:#172b3a!important;font:800 11px/1.2 Arial,Tahoma,sans-serif;letter-spacing:.02em;white-space:nowrap;box-shadow:0 0 0 0 rgba(249,199,79,.5);animation:portfolio-new-pulse 2.4s ease-in-out infinite}
+    @keyframes portfolio-new-pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(249,199,79,.45)}50%{opacity:.72;box-shadow:0 0 0 4px rgba(249,199,79,0)}}
+    .portfolio-updates[data-paused="true"] .portfolio-new-badge{animation-play-state:paused}
+    @media(prefers-reduced-motion:reduce){.portfolio-new-badge{animation:none;opacity:1}}
     .portfolio-download-blocked{display:none!important}
     .portfolio-download-notice{font:600 13px/1.6 Arial,Tahoma,sans-serif;color:#173047;background:#eff6f9;border:1px solid #b4cbd8;padding:10px 12px;border-radius:8px;margin:8px 0;max-width:100%;overflow-wrap:anywhere}
     #portfolio-print-block{display:none}
@@ -54,14 +58,46 @@
   let queued=false;
   new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;lock();});}).observe(document.body,{childList:true,subtree:true});
   if(embedded)return;
-  // Once the private Google Form is configured, replace the first link and wording.
+  // New releases go at the top of this list. Only news[0] is marked NEW;
+  // publishing a newer entry automatically removes the badge from the previous one.
+  // Optional aliases array identifies alternate URLs for the same release.
   const news=[
-    {en:'Mailing list — registration opening soon',ar:'القائمة البريدية — التسجيل قريبًا',href:'mailing-list.html'},
+    {en:'Mailing list — subscribe for free',ar:'القائمة البريدية — اشترك مجانًا',href:'mailing-list.html'},
     {en:'Explore the 13 interactive KPI indicators',ar:'استكشف 13 مؤشر أداء تفاعليًا',href:'kpi-guide.html'},
     {en:'5S warehouse guide and interactive assessment',ar:'دليل 5S للمخازن والتقييم التفاعلي',href:'5s-warehouse.html'},
     {en:'Explore 7 business analytics dashboards',ar:'استكشف 7 لوحات لتحليل الأعمال',href:'dashboard.html'},
     {en:'Cash flow and working capital article',ar:'مقال إدارة التدفقات النقدية ورأس المال العامل',href:'cash-flow-management-ar.html'}
   ];
+  const latest=news[0];
+  const normalized=(href)=>{try{const u=new URL(href,location.href);return u.origin===location.origin?u.pathname.replace(/\/index\.html$/,'/')+u.search+u.hash:'';}catch(_){return '';}};
+  const latestKeys=new Set([latest.href,...(latest.aliases||[])].map(h=>normalized(new URL(h,location.origin+'/').href)).filter(Boolean));
+  const latestPageKeys=new Set([...latestKeys].filter(h=>!h.includes('?')&&!h.includes('#')));
+  const badgeText=()=>document.documentElement.lang.startsWith('ar')?'جديد':'NEW';
+  function setBadge(el,show){
+    const old=el.querySelector(':scope > .portfolio-new-badge');
+    if(!show){old?.remove();return;}
+    if(old){if(old.textContent!==badgeText())old.textContent=badgeText();return;}
+    const badge=document.createElement('span');badge.className='portfolio-new-badge';badge.textContent=badgeText();el.append(badge);
+  }
+  function refreshLatest(){
+    for(const a of document.querySelectorAll('a')){
+      if(a.closest('.portfolio-updates'))continue;
+      setBadge(a,latestKeys.has(normalized(a.getAttribute('href'))));
+    }
+    const heading=document.querySelector('main h1');
+    if(heading)setBadge(heading,latestPageKeys.has(normalized(location.href)));
+    // Visible and stable shortcut on the home page, even while the ticker scrolls.
+    const actions=document.querySelector('.week1-home main .actions');
+    if(actions){
+      let shortcut=actions.querySelector('[data-portfolio-latest]');
+      if(!shortcut){shortcut=document.createElement('a');shortcut.className='button secondary';shortcut.dataset.portfolioLatest='true';actions.append(shortcut);}
+      const href=new URL(latest.href,location.origin+'/').href;
+      const title=latest[document.documentElement.lang.startsWith('ar')?'ar':'en'];
+      if(shortcut.href!==href)shortcut.href=href;
+      if(shortcut.dataset.latestLabel!==title){shortcut.textContent=title;shortcut.dataset.latestLabel=title;}
+      setBadge(shortcut,true);
+    }
+  }
   const bar=document.createElement('aside');bar.className='portfolio-updates';bar.dataset.paused='false';bar.setAttribute('aria-label','Site news / جديد الموقع');
   const label=document.createElement('span');label.className='portfolio-updates-label';
   const viewport=document.createElement('div');viewport.className='portfolio-updates-window';
@@ -75,7 +111,7 @@
     for(let n=0;n<2;n++){
       const group=document.createElement('div');group.className='portfolio-updates-group';
       if(n)group.setAttribute('aria-hidden','true');
-      for(const entry of news){const a=document.createElement('a');a.href=entry.href;a.textContent=entry[ar?'ar':'en'];a.dir=ar?'rtl':'ltr';if(n)a.tabIndex=-1;group.append(a);}
+      for(const entry of news){const a=document.createElement('a');a.href=new URL(entry.href,location.origin+'/').href;a.textContent=entry[ar?'ar':'en'];a.dir=ar?'rtl':'ltr';if(entry===latest)setBadge(a,true);if(n)a.tabIndex=-1;group.append(a);}
       track.append(group);
     }
     updateButton();
@@ -84,7 +120,10 @@
   pause.addEventListener('click',()=>{bar.dataset.paused=String(bar.dataset.paused!=='true');updateButton();});
   const header=document.body.querySelector(':scope > header');
   if(header)header.after(bar);else document.body.prepend(bar);
-  language();
-  document.addEventListener('portfolio-language-change',language);
-  new MutationObserver(language).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  language();refreshLatest();
+  const localize=()=>{language();refreshLatest();};
+  document.addEventListener('portfolio-language-change',localize);
+  new MutationObserver(localize).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+  let badgeQueued=false;
+  new MutationObserver(()=>{if(badgeQueued)return;badgeQueued=true;requestAnimationFrame(()=>{badgeQueued=false;refreshLatest();});}).observe(document.body,{childList:true,subtree:true});
 })();
