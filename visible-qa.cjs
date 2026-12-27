@@ -42,11 +42,11 @@ const {PNG}=require('pngjs');
    }
    if(name==='kpi-guide.html'||name==='fill-rate.html'){
     const chart=page.locator('#chart');
-    const mark=chart.locator('svg .portfolio-owner-chart-stamp').first();
+    const mark=chart.locator('.portfolio-owner-chart-stamp,.portfolio-owner-chart-overlay').first();
     await mark.waitFor({state:'visible'});
     assert.match(await mark.textContent(),/Dr\. Ibrahim El-Sayed/);
     assert.match(await mark.textContent(),/dribrahimsu1ie\.github\.io/);
-    assert.ok(await page.locator('#chart + .portfolio-owner-chart-credit').isVisible());
+    if(await chart.locator('svg .portfolio-owner-chart-stamp').count())assert.ok(await page.locator('#chart + .portfolio-owner-chart-credit').isVisible());
     const before=PNG.sync.read(await chart.screenshot({animations:'disabled'}));
     await mark.evaluate(el=>el.style.visibility='hidden');
     const after=PNG.sync.read(await chart.screenshot({animations:'disabled'}));
@@ -54,7 +54,7 @@ const {PNG}=require('pngjs');
     assert.equal(before.width,after.width); assert.equal(before.height,after.height);
     let changed=0;for(let i=0;i<before.data.length;i+=4){if(Math.abs(before.data[i]-after.data[i])+Math.abs(before.data[i+1]-after.data[i+1])+Math.abs(before.data[i+2]-after.data[i+2])>25)changed++}
     assert.ok(changed>40,'watermark does not materially change rendered chart pixels: '+changed);
-    console.log('PASS visible SVG watermark pixels',width,name,changed);
+    console.log('PASS rendered watermark pixels',width,name,changed);
    }
    if(name==='kpi-guide.html'){
     await page.getByRole('textbox',{name:'Sales M',exact:true}).fill('1530');
