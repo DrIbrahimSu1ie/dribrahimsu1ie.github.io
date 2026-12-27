@@ -54,9 +54,9 @@
   let queued=false;
   new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;lock();});}).observe(document.body,{childList:true,subtree:true});
   if(embedded)return;
-  // Once the private Google Form is configured, replace the first link and wording.
+  // Mailing list links to the bilingual opt-in page.
   const news=[
-    {en:'Mailing list — registration opening soon',ar:'القائمة البريدية — التسجيل قريبًا',href:'mailing-list.html'},
+    {en:'Mailing list — subscribe for free',ar:'القائمة البريدية — اشترك مجانًا',href:'mailing-list.html'},
     {en:'Explore the 13 interactive KPI indicators',ar:'استكشف 13 مؤشر أداء تفاعليًا',href:'kpi-guide.html'},
     {en:'5S warehouse guide and interactive assessment',ar:'دليل 5S للمخازن والتقييم التفاعلي',href:'5s-warehouse.html'},
     {en:'Explore 7 business analytics dashboards',ar:'استكشف 7 لوحات لتحليل الأعمال',href:'dashboard.html'},
