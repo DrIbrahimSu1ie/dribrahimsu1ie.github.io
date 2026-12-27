@@ -41,8 +41,17 @@
     #portfolio-owner-byline a,#portfolio-owner-rights a{color:#005c83;text-decoration:underline;font:inherit}
     #portfolio-owner-byline .owner-url,#portfolio-owner-rights .owner-url{display:block;direction:ltr;text-align:center}
     .portfolio-owner-mark{position:relative!important}
-    .portfolio-owner-mark::after{content:attr(data-owner-watermark);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-20deg);font:700 clamp(12px,2.3vw,27px)/1 Arial,sans-serif;color:rgba(49,85,109,.16);white-space:nowrap;pointer-events:none;z-index:4}
+    .portfolio-owner-mark::after{content:attr(data-owner-watermark);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-20deg);font:700 clamp(12px,2.3vw,27px)/1 Arial,sans-serif;color:rgba(25,65,92,.34);white-space:nowrap;pointer-events:none;z-index:8}
     .portfolio-owner-visual::before{content:attr(data-owner-credit);position:absolute;left:0;right:0;bottom:2px;text-align:center;font:600 clamp(8px,1.2vw,10px)/1.2 Arial,sans-serif;color:#31556d;pointer-events:none;z-index:4;overflow:hidden}
+
+    .portfolio-owner-svg-marked::after,.portfolio-owner-svg-marked::before{content:none!important}
+    .portfolio-owner-chart-stamp{pointer-events:none;user-select:none}
+    .portfolio-owner-chart-overlay{position:absolute!important;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-20deg);z-index:20;pointer-events:none;user-select:none;text-align:center;white-space:nowrap;font:700 clamp(13px,2.4vw,26px)/1.25 Arial,sans-serif;color:rgba(25,65,92,.47)}
+    .portfolio-owner-chart-overlay small{display:block;font-size:.55em}
+    .portfolio-owner-chart-stamp text{font-family:Arial,sans-serif;font-weight:700;fill:#19415c;opacity:.48;paint-order:stroke;stroke:#fff;stroke-width:.5;stroke-opacity:.35}
+    .portfolio-owner-chart-credit{display:block!important;direction:ltr;text-align:center;font:600 11px/1.5 Arial,sans-serif;color:#31556d;padding:5px 2px;overflow-wrap:anywhere}
+    .portfolio-owner-chart-credit a{color:#31556d}
+    @media print{.portfolio-owner-chart-stamp text{opacity:.48}.portfolio-owner-chart-overlay{color:rgba(25,65,92,.47)!important;print-color-adjust:exact}}
     .portfolio-owner-caption{display:block;font:600 11px/1.5 Arial,Tahoma,sans-serif;color:#31556d;padding:5px 4px;text-align:center;direction:ltr;overflow-wrap:anywhere}
     .portfolio-owner-caption a{color:inherit}
     .portfolio-owner-mobile-credit{display:none}
@@ -111,6 +120,38 @@
     element.dataset.ownerCredit=credit.credit;
     return true;
   }
+
+  // Stamp native chart SVGs directly (not just a CSS pseudo-element).
+  // Recreated charts receive the same stamp without touching their data.
+  const ns='http://www.w3.org/2000/svg';
+  function stampSvg(svg, mode) {
+    if(mode==='preserve'||svg.querySelector('.portfolio-owner-chart-stamp'))return false;
+    const box=svg.viewBox?.baseVal;
+    if(!box?.width||!box.height)return false;
+    const x=box.x+box.width/2,y=box.y+box.height/2;
+    const fs=Math.max(12,Math.min(29,box.width*.052));
+    const group=document.createElementNS(ns,'g');
+    group.setAttribute('class','portfolio-owner-chart-stamp');group.setAttribute('pointer-events','none');
+    group.setAttribute('transform','rotate(-20 '+x+' '+y+')');
+    const add=(value,dy,size)=>{
+      const text=document.createElementNS(ns,'text');
+      for(const [k,v] of Object.entries({x,y:y+dy,'text-anchor':'middle','font-size':size}))text.setAttribute(k,v);
+      text.textContent=value;group.append(text);
+    };
+    add(creditFor(mode).mark,0,fs);
+    add('© '+year+' · '+domain,fs*.8,fs*.55);
+    svg.append(group);
+    return true;
+  }
+  function addChartCredit(visual,mode){
+    if(visual.nextElementSibling?.classList.contains('portfolio-owner-chart-credit'))return;
+    const credit=document.createElement('div');
+    credit.className='portfolio-owner-chart-credit';
+    credit.textContent=creditFor(mode).mark+' · ';
+    const link=document.createElement('a');link.href=site;link.textContent=domain;
+    credit.append(link,' · '+creditFor(mode).rights);
+    visual.after(credit);
+  }
   const mobileCredits=new Map();
   function mark(){
     for(const [table,credit] of mobileCredits){if(!table.isConnected){credit.remove();mobileCredits.delete(table);}}
@@ -138,16 +179,9 @@
         mobileCredits.set(table,copy);
       }
     }
-    // Miniature homepage graphs are real SVGs: put attribution inside the SVG.
+    // Homepage miniatures use the same embedded SVG watermark.
     for (const svg of document.querySelectorAll('#projects #cards svg,#cards svg')) {
-      if(modeFor(svg)==='preserve'||svg.querySelector('.portfolio-owner-svg-credit')) continue;
-      const ns='http://www.w3.org/2000/svg', box=svg.viewBox.baseVal;
-      if(!box.width||!box.height) continue;
-      const credit=document.createElementNS(ns,'g');credit.setAttribute('class','portfolio-owner-svg-credit');credit.setAttribute('pointer-events','none');
-      const text=document.createElementNS(ns,'text');
-      const x=box.x+box.width/2,y=box.y+box.height/2;
-      for(const [k,v] of Object.entries({x,y,'text-anchor':'middle','font-size':14,'font-family':'Arial,sans-serif','font-weight':'700',fill:'#31556d',opacity:.30,transform:'rotate(-20 '+x+' '+y+')'}))text.setAttribute(k,v);
-      text.textContent=creditFor(modeFor(svg)).mark;credit.append(text);svg.append(credit);
+      stampSvg(svg,modeFor(svg));
     }
     for(const figure of document.querySelectorAll('figure:has(img),[data-portfolio-image]')){
       // Illustrations with uncertain third-party ownership receive publisher credit only unless
@@ -161,7 +195,25 @@
     }
     for (const visual of document.querySelectorAll(visualSelector)) {
       if (visual.closest('.portfolio-owner-visual') && !visual.classList.contains('portfolio-owner-visual')) continue;
-      if(applyMark(visual,'portfolio-owner-mark'))visual.classList.add('portfolio-owner-visual');
+      if(!applyMark(visual,'portfolio-owner-mark'))continue;
+      visual.classList.add('portfolio-owner-visual');
+      const mode=modeFor(visual);
+      if(visual.matches('#chart') && visual.querySelector('svg')){
+        for(const svg of visual.querySelectorAll('svg'))stampSvg(svg,mode);
+        if(visual.querySelector('.portfolio-owner-chart-stamp')){
+          visual.classList.add('portfolio-owner-svg-marked');
+          addChartCredit(visual,mode);
+        }
+      }else{
+        if(!visual.querySelector(':scope > .portfolio-owner-chart-overlay')){
+          const overlay=document.createElement('div');
+          overlay.className='portfolio-owner-chart-overlay';
+          overlay.textContent=creditFor(mode).mark;
+          const sub=document.createElement('small');sub.textContent='© '+year+' · '+domain;overlay.append(sub);
+          visual.append(overlay);
+        }
+        visual.classList.add('portfolio-owner-svg-marked');
+      }
     }
   }
   mark();
