@@ -19,6 +19,7 @@
       : {mark:'',credit:'',rights:''};
   }
   const pageCredit=creditFor(pageMode);
+  const watermarkText=mode=>creditFor(mode).mark+'\n'+domain;
   // One policy for screen, print and generated downloads. Existing author metadata
   // is not replaced; external authors must be named by the article itself.
   window.portfolioAttribution=Object.freeze({
@@ -41,7 +42,7 @@
     #portfolio-owner-byline a,#portfolio-owner-rights a{color:#005c83;text-decoration:underline;font:inherit}
     #portfolio-owner-byline .owner-url,#portfolio-owner-rights .owner-url{display:block;direction:ltr;text-align:center}
     .portfolio-owner-mark{position:relative!important}
-    .portfolio-owner-mark::after{content:attr(data-owner-watermark);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-20deg);font:700 clamp(12px,2.3vw,27px)/1 Arial,sans-serif;color:rgba(25,65,92,.34);white-space:nowrap;pointer-events:none;z-index:8}
+    .portfolio-owner-mark::after{content:attr(data-owner-watermark);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-20deg);font:700 clamp(12px,2.3vw,27px)/1 Arial,sans-serif;color:rgba(25,65,92,.34);white-space:pre-line;text-align:center;line-height:1.25;direction:ltr;pointer-events:none;z-index:8}
     .portfolio-owner-visual::before{content:attr(data-owner-credit);position:absolute;left:0;right:0;bottom:2px;text-align:center;font:600 clamp(8px,1.2vw,10px)/1.2 Arial,sans-serif;color:#31556d;pointer-events:none;z-index:4;overflow:hidden}
 
     .portfolio-owner-svg-marked::after,.portfolio-owner-svg-marked::before{content:none!important}
@@ -64,10 +65,10 @@
     @media print{.portfolio-owner-mark::after{color:rgba(49,85,109,.22)!important;print-color-adjust:exact}.portfolio-owner-visual::before{color:#173047}}
     .portfolio-print-watermark{display:none}
     @media screen{#portfolio-owner-byline{display:none!important}body.portfolio-article #portfolio-owner-byline{display:block!important}}
-    @media print{.portfolio-print-watermark{display:block;position:fixed;top:47%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);color:rgba(49,85,109,.14);font:700 24pt Arial,sans-serif;white-space:nowrap;pointer-events:none;z-index:100;print-color-adjust:exact}}
+    @media print{.portfolio-print-watermark{display:block;position:fixed;top:47%;left:50%;transform:translate(-50%,-50%) rotate(-25deg);color:rgba(49,85,109,.14);font:700 24pt Arial,sans-serif;white-space:pre-line;text-align:center;line-height:1.25;direction:ltr;pointer-events:none;z-index:100;print-color-adjust:exact}}
     .portfolio-article-mark::after{opacity:.55}
     .portfolio-image-mark{position:relative!important}
-    .portfolio-image-mark::after{content:attr(data-owner-watermark);position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-20deg);font:700 clamp(12px,2.5vw,24px) Arial,sans-serif;color:rgba(255,255,255,.65);text-shadow:0 1px 3px #173047;pointer-events:none;white-space:nowrap;z-index:2}
+    .portfolio-image-mark::after{content:attr(data-owner-watermark);position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) rotate(-20deg);font:700 clamp(12px,2.5vw,24px) Arial,sans-serif;color:rgba(255,255,255,.65);text-shadow:0 1px 3px #173047;pointer-events:none;white-space:pre-line;text-align:center;line-height:1.25;direction:ltr;z-index:2}
     @page{margin:24mm 13mm 23mm;
       @top-center{content:"${pageMode==="preserve"?"":pageCredit.credit}\\A ${pageMode==="preserve"?"":site}";white-space:pre-wrap;font:700 9pt Arial,sans-serif;color:#173047;vertical-align:middle;border-bottom:0.5pt solid #809cae}
       @bottom-center{content:"${pageMode==="preserve"?"":pageCredit.rights}\\A " "Page " counter(page);white-space:pre-wrap;font:8pt Arial,sans-serif;color:#173047;vertical-align:middle;border-top:0.5pt solid #809cae}
@@ -86,7 +87,7 @@
   }
   if(document.querySelector('article h1') || /5s-warehouse\.html$/.test(location.pathname))document.body.classList.add('portfolio-article');
   if(pageMode!=='preserve'){
-    const printMark=document.createElement('div');printMark.className='portfolio-print-watermark';printMark.setAttribute('aria-hidden','true');printMark.textContent=pageCredit.mark;document.body.append(printMark);
+    const printMark=document.createElement('div');printMark.className='portfolio-print-watermark';printMark.setAttribute('aria-hidden','true');printMark.textContent=watermarkText(pageMode);document.body.append(printMark);
   }
   const existingRights=document.getElementById('portfolio-owner-rights');
   if(pageMode!=='owner'){
@@ -116,7 +117,7 @@
     const mode=modeFor(element),credit=creditFor(mode);
     if(mode==='preserve')return false;
     element.classList.add(className);
-    element.dataset.ownerWatermark=credit.mark;
+    element.dataset.ownerWatermark=watermarkText(mode);
     element.dataset.ownerCredit=credit.credit;
     return true;
   }
@@ -139,7 +140,7 @@
       text.textContent=value;group.append(text);
     };
     add(creditFor(mode).mark,0,fs);
-    add('© '+year+' · '+domain,fs*.8,fs*.55);
+    add(domain,fs*.85,fs*.55);
     svg.append(group);
     return true;
   }
@@ -147,7 +148,7 @@
     if(visual.nextElementSibling?.classList.contains('portfolio-owner-chart-credit'))return;
     const credit=document.createElement('div');
     credit.className='portfolio-owner-chart-credit';
-    credit.textContent=creditFor(mode).mark+' · ';
+    credit.append(creditFor(mode).mark,document.createElement('br'));
     const link=document.createElement('a');link.href=site;link.textContent=domain;
     credit.append(link,' · '+creditFor(mode).rights);
     visual.after(credit);
@@ -162,7 +163,7 @@
       if(!caption.querySelector('.portfolio-owner-caption')){
         const credit=document.createElement('span');
         credit.className='portfolio-owner-caption';
-        credit.append((mode==='owner'?owner:siteName)+' · ');
+        credit.append((mode==='owner'?owner:siteName),document.createElement('br'));
         const link=document.createElement('a');link.href=site;link.textContent='dribrahimsu1ie.github.io';
         credit.append(link,' · '+creditInfo.rights);
         caption.append(credit);
@@ -188,7 +189,7 @@
       // the author explicitly identifies the image as original.
       if(modeFor(figure)==='preserve')continue;
       const mode=figure.closest('[data-portfolio-attribution]')?modeFor(figure):'site-only';
-      figure.classList.add('portfolio-image-mark');figure.dataset.ownerWatermark=creditFor(mode).mark;
+      figure.classList.add('portfolio-image-mark');figure.dataset.ownerWatermark=watermarkText(mode);
     }
     for(const article of document.querySelectorAll('article:has(h1),[data-portfolio-article]')){
       if(applyMark(article,'portfolio-owner-mark'))article.classList.add('portfolio-article-mark');
@@ -209,7 +210,7 @@
           const overlay=document.createElement('div');
           overlay.className='portfolio-owner-chart-overlay';
           overlay.textContent=creditFor(mode).mark;
-          const sub=document.createElement('small');sub.textContent='© '+year+' · '+domain;overlay.append(sub);
+          const sub=document.createElement('small');sub.textContent=domain;overlay.append(sub);
           visual.append(overlay);
         }
         visual.classList.add('portfolio-owner-svg-marked');
@@ -217,6 +218,7 @@
     }
   }
   mark();
+  const updates=document.createElement('script');updates.src='site-updates.js?v=20261227-policy1';document.head.append(updates);
   let pending=false;
   const observer=new MutationObserver(()=>{
     if(pending)return;

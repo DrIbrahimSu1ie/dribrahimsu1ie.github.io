@@ -1,0 +1,22 @@
+name: Verify site downloads policy, ticker and watermark
+on:
+  push:
+    branches: [qa-site-policy-20261227]
+permissions:
+  contents: read
+jobs:
+  responsive:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test desktop and mobile
+        run: |
+          npm install --no-save playwright@1.51.1
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8173 --bind 127.0.0.1 >/tmp/siteqa.log 2>&1 &
+          for i in {1..10}; do curl -fsS http://127.0.0.1:8173/ >/dev/null && break || sleep 1; done
+          node site-policy-qa.cjs
