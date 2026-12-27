@@ -1,63 +1,54 @@
 # Publication rights — Dr. Ibrahim El-Sayed
 
-Owner-authored original material uses the owner identity by default:
-`Dr. Ibrahim El-Sayed`, `https://dribrahimsu1ie.github.io/`, current year, and all rights reserved.
-Third-party authors keep their own authorship and rights. Do not attribute a
-third-party work to the website owner simply because it is hosted here.
-A watermark is attribution, not copy prevention.
+Owner-authored content uses Dr. Ibrahim El-Sayed, the website address
+`https://dribrahimsu1ie.github.io/` on a distinct line below the name, and the
+current copyright year. Existing guest authors keep their own authorship and
+rights. Watermarks establish attribution, not absolute copy protection.
+
+## Binding release policy (owner instruction, 27 December 2026)
+
+Public downloads of reports, data, CSV, Excel, PDF, source packages, chart
+images and other exportable materials are closed by default. Do not publish
+or enable any export without Dr. Ibrahim El-Sayed's specific personal approval.
+Keep approval records outside this public repository. Approved files should
+be delivered privately to the authorized recipient rather than exposed at a
+guessable public URL. Do not implement an unlock query parameter or a shared
+client-side password. GitHub Pages is static and cannot enforce per-recipient
+authorization on public URLs; browser saves, screenshots and copied source
+cannot be fully prevented. Do not store sensitive files or subscriber data here.
+The in-site print option is also closed.
 
 ## Page and component policy
 
-Include the common `site-identity.js` before publishing any new HTML page
-(or load it through the existing portfolio analytics script).
-For an original article, the default `owner` applies. For a guest article,
-set the actual author in the byline and meta author, and add in the head:
+Include the latest shared `site-identity.js` and `site-updates.js` policy
+(on existing pages, the identity script loads the updates script). New custom
+chart containers: add `data-portfolio-visual`; new custom article containers:
+add `data-portfolio-article`. Do not alter approved calculations for branding.
 
-    <meta name="portfolio-attribution" content="site-only">
+For a guest article, include the actual author in the byline and meta author,
+and use `<meta name="portfolio-attribution" content="site-only">` in the head.
+For an explicitly exempt page, use `preserve` only after owner approval.
+Individual components can specify `data-portfolio-attribution="site-only"`
+or `data-portfolio-attribution="preserve"`. Mark original image containers
+`data-portfolio-image` and `data-portfolio-attribution="owner"` only when
+authorship is confirmed; generic figures with uncertain provenance receive
+publisher credit, not an owner authorship claim.
 
-Do not copy an owner-authored article template with the old author still in
-its body or footer. `site-only` adds website publisher identity without an
-owner authorship claim. For a fully exempt page, use `preserve`.
+For specifically approved private downloadable derivatives only, use the
+format-appropriate watermarking procedure (e.g. the existing
+`tools/brand_downloads.py`), verify original data and formulas, and retain
+the original privately. Never place authorized private files in the public
+repository. Complex spreadsheets, signed PDFs or unsupported formats
+require a format-specific verification and approval.
 
-Individual third-party components of an otherwise original page:
-    
-    <figure data-portfolio-attribution="site-only">...</figure>
-    <section data-portfolio-attribution="preserve">...</section>
+## Announcements and email registration
 
-Set `data-portfolio-image` on an original image's container and
-`data-portfolio-attribution="owner"` only when authorship is confirmed.
-Generic figures of uncertain provenance get publisher credit only.
-New custom chart containers: add `data-portfolio-visual`.
-Apply `data-portfolio-article` to custom article containers.
+Maintain the shared announcement array in `site-updates.js`; the mailing list
+is the first item. Announce registration only after the private form is
+successfully connected and tested. Do not store email addresses in GitHub,
+analytics events, or browser local storage. Use opt-in consent, a method to
+unsubscribe, and no promise of a periodic newsletter. Do not send campaigns
+without owner approval.
 
-Generated CSV downloads: prepend
-`window.portfolioAttribution.csvRows(downloadButton)` to the existing report
-rows. This respects the page or component's attribution mode. Do not change
-the analytical values or formulas to add attribution.
-
-## Downloadable files
-
-GitHub Pages is static. CSS watermarks do not modify the bytes of a linked
-file. Before uploading or linking a new PDF/image/report, create and inspect a
-publication derivative locally. **Upload only the approved derivative** to
-the public repository: never upload confidential source data or unbranded
-originals intended to remain private. Files designated by Dr. Ibrahim as
-exceptions use site-only or preserve mode explicitly.
-
-    pip install pymupdf pillow openpyxl
-    python tools/brand_downloads.py private/report.pdf downloads/report.pdf
-    python tools/brand_downloads.py private/guest.pdf downloads/guest.pdf --mode site-only
-    python tools/brand_downloads.py private/exempt.pdf downloads/exempt.pdf --mode preserve
-
-PDF (plain, unsigned, unencrypted), PNG/JPEG/WebP, UTF-8 report CSV, and simple
-XLSX are supported. PDFs and images embed a name/site mark plus a legible
-footer; CSV adds report metadata rows without changing original records;
-simple Excel adds a Publication Rights sheet and printed footers, with an
-existing-cell/formula integrity check. Preserve mode produces an exact
-byte-for-byte copy. Complex spreadsheets (charts, pivots, macros etc.), signed
-or interactive PDFs, and other unsupported formats are not automatically
-rewritten: arrange and approve a format-specific derivative (for example a
-branded PDF) before linking them. This avoids losing content or formulas.
-
-Test every new or updated page at mobile and desktop widths, including dynamic
-calculations, download contents, link exceptions and print layout.
+Test new pages at mobile and desktop widths, including dynamic calculations,
+download restrictions, guest attribution, and ticker accessibility.
