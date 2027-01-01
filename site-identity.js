@@ -218,7 +218,7 @@
     }
   }
   mark();
-  const updates=document.createElement('script');updates.src='site-updates.js?v=20270101';document.head.append(updates);
+  const updates=document.createElement('script');updates.src='site-updates.js?v=20270101-sas';document.head.append(updates);
   let pending=false;
   const observer=new MutationObserver(()=>{
     if(pending)return;

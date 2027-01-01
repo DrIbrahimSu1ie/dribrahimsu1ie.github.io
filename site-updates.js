@@ -89,10 +89,10 @@
   // publishing a newer entry automatically removes the badge from the previous one.
   // Optional aliases array identifies alternate URLs for the same release.
   const news=[
+    {en:'Automotive Business Analytics – SAS Performance Report',ar:'تحليلات أعمال السيارات – تقرير الأداء باستخدام SAS',href:'https://aba-sas-performance-report-review.gigglybiscuit2.chatgpt.site/'},
     {en:'Mailing list — subscribe for free',ar:'القائمة البريدية — اشترك مجانًا',href:'mailing-list.html'},
     {en:'2027: The Year of Building Value',ar:'2027: عام بناء القيمة',href:'index.html#initiatives'},
     {en:'Automotive Business Plan',ar:'خطة أعمال السيارات المتكاملة',href:'index.html#initiative-plan',coming:true},
-    {en:'Automotive Business Analytics – SAS Performance Report',ar:'تحليلات أعمال السيارات – تقرير الأداء باستخدام SAS',href:'index.html#initiative-sas',coming:true},
     {en:'Aftersales Business Solutions Lab',ar:'مختبر حلول أعمال ما بعد البيع',href:'index.html#initiative-lab',coming:true},
     {en:'Explore the 13 interactive KPI indicators',ar:'استكشف 13 مؤشر أداء تفاعليًا',href:'kpi-guide.html'},
     {en:'5S warehouse guide and interactive assessment',ar:'دليل 5S للمخازن والتقييم التفاعلي',href:'5s-warehouse.html'},
@@ -100,7 +100,7 @@
     {en:'Cash flow and working capital article',ar:'مقال إدارة التدفقات النقدية ورأس المال العامل',href:'cash-flow-management-ar.html'}
   ];
   const latest=news[0];
-  const normalized=(href)=>{try{const u=new URL(href,location.href);return u.origin===location.origin?u.pathname.replace(/\/index\.html$/,'/')+u.search+u.hash:'';}catch(_){return '';}};
+  const normalized=(href)=>{try{const u=new URL(href,location.href);if(u.origin==='https://aba-sas-performance-report-review.gigglybiscuit2.chatgpt.site'){return u.origin+u.pathname.replace(/\/index\.html$/,'/')+u.hash;}return u.origin===location.origin?u.pathname.replace(/\/index\.html$/,'/')+u.search+u.hash:'';}catch(_){return '';}};
   const latestKeys=new Set([latest.href,...(latest.aliases||[])].map(h=>normalized(new URL(h,location.origin+'/').href)).filter(Boolean));
   const latestPageKeys=new Set([...latestKeys].filter(h=>!h.includes('?')&&!h.includes('#')));
   const badgeText=()=>document.documentElement.lang.startsWith('ar')?'جديد':'NEW';
@@ -110,10 +110,11 @@
     if(old){if(old.textContent!==badgeText())old.textContent=badgeText();return;}
     const badge=document.createElement('span');badge.className='portfolio-new-badge';badge.textContent=badgeText();el.append(badge);
   }
+  function localizedHref(href){const u=new URL(href,location.origin+'/');if(u.origin==='https://aba-sas-performance-report-review.gigglybiscuit2.chatgpt.site'){u.searchParams.set('lang',document.documentElement.lang.startsWith('ar')?'ar':'en');}return u.href;}
   function refreshLatest(){
     for(const a of document.querySelectorAll('a')){
       if(a.closest('.portfolio-updates'))continue;
-      setBadge(a,latestKeys.has(normalized(a.getAttribute('href'))));
+      const isLatest=latestKeys.has(normalized(a.getAttribute('href')));setBadge(a,isLatest);if(isLatest){const href=localizedHref(a.getAttribute('href'));if(a.href!==href)a.href=href;}
     }
     const heading=document.querySelector('main h1');
     if(heading)setBadge(heading,latestPageKeys.has(normalized(location.href)));
@@ -122,7 +123,7 @@
     if(actions){
       let shortcut=actions.querySelector('[data-portfolio-latest]');
       if(!shortcut){shortcut=document.createElement('a');shortcut.className='button secondary';shortcut.dataset.portfolioLatest='true';actions.append(shortcut);}
-      const href=new URL(latest.href,location.origin+'/').href;
+      const href=localizedHref(latest.href);
       const title=latest[document.documentElement.lang.startsWith('ar')?'ar':'en'];
       if(shortcut.href!==href)shortcut.href=href;
       if(shortcut.dataset.latestLabel!==title){shortcut.textContent=title;shortcut.dataset.latestLabel=title;}
@@ -142,7 +143,7 @@
     for(let n=0;n<2;n++){
       const group=document.createElement('div');group.className='portfolio-updates-group';
       if(n)group.setAttribute('aria-hidden','true');
-      for(const entry of news){const a=document.createElement('a');a.href=new URL(entry.href,location.origin+'/').href;a.textContent=entry[ar?'ar':'en'];a.dir=ar?'rtl':'ltr';if(entry===latest)setBadge(a,true);if(entry.coming){const b=document.createElement('span');b.className='portfolio-coming-badge';b.textContent=ar?'قريبًا':'Coming Soon';a.append(b);}if(n)a.tabIndex=-1;group.append(a);}
+      for(const entry of news){const a=document.createElement('a');a.href=localizedHref(entry.href);a.textContent=entry[ar?'ar':'en'];a.dir=ar?'rtl':'ltr';if(entry===latest)setBadge(a,true);if(entry.coming){const b=document.createElement('span');b.className='portfolio-coming-badge';b.textContent=ar?'قريبًا':'Coming Soon';a.append(b);}if(n)a.tabIndex=-1;group.append(a);}
       track.append(group);
     }
     updateButton();
