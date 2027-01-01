@@ -25,6 +25,7 @@
     @keyframes portfolio-new-pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(249,199,79,.45)}50%{opacity:.72;box-shadow:0 0 0 4px rgba(249,199,79,0)}}
     .portfolio-updates[data-paused="true"] .portfolio-new-badge{animation-play-state:paused}
     @media(prefers-reduced-motion:reduce){.portfolio-new-badge{animation:none;opacity:1}}
+    .portfolio-coming-badge{display:inline-block;vertical-align:middle;margin-inline-start:8px;border-radius:20px;padding:3px 9px;background:#f9d889;color:#4b340d!important;font:800 12px/1.3 Arial,Tahoma,sans-serif;white-space:nowrap}
     .portfolio-download-blocked{display:none!important}
     .portfolio-download-notice{font:600 13px/1.6 Arial,Tahoma,sans-serif;color:#173047;background:#eff6f9;border:1px solid #b4cbd8;padding:10px 12px;border-radius:8px;margin:8px 0;max-width:100%;overflow-wrap:anywhere}
     #portfolio-print-block{display:none}
@@ -57,12 +58,42 @@
   lock();
   let queued=false;
   new MutationObserver(()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;lock();});}).observe(document.body,{childList:true,subtree:true});
+  // Owner's permanent typographic preference. Never touch JS, CSS, formulas, input values or URLs.
+  const separators = value => value.replace(/[ \t\u00a0]+\|[ \t\u00a0]+/g,' - ');
+  const excluded='script,style,code,pre,textarea,input,math,[contenteditable],#reply';
+  function normalizeText(node){
+    if(node.nodeType===Node.TEXT_NODE && !node.parentElement?.closest(excluded)){
+      const next=separators(node.nodeValue);if(next!==node.nodeValue)node.nodeValue=next;
+    }
+  }
+  function normalizeTree(root){
+    if(root.nodeType===Node.TEXT_NODE){normalizeText(root);return;}
+    if(root.nodeType!==Node.ELEMENT_NODE || root.closest(excluded))return;
+    const walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+    while(walker.nextNode())normalizeText(walker.currentNode);
+    for(const el of [root,...root.querySelectorAll('[aria-label],[title],[placeholder],[alt]')]){
+      for(const name of ['aria-label','title','placeholder','alt'])if(el.hasAttribute(name)){
+        const old=el.getAttribute(name),next=separators(old);if(next!==old)el.setAttribute(name,next);
+      }
+    }
+  }
+  function normalizeTitle(){const next=separators(document.title);if(document.title!==next)document.title=next;}
+  normalizeTree(document.body);normalizeTitle();
+  new MutationObserver(records=>{for(const record of records){
+    if(record.type==='characterData')normalizeText(record.target);
+    else for(const node of record.addedNodes)normalizeTree(node);
+  }}).observe(document.body,{subtree:true,childList:true,characterData:true});
+  document.addEventListener('portfolio-language-change',()=>{normalizeTree(document.body);normalizeTitle();});
   if(embedded)return;
   // New releases go at the top of this list. Only news[0] is marked NEW;
   // publishing a newer entry automatically removes the badge from the previous one.
   // Optional aliases array identifies alternate URLs for the same release.
   const news=[
     {en:'Mailing list — subscribe for free',ar:'القائمة البريدية — اشترك مجانًا',href:'mailing-list.html'},
+    {en:'2027: The Year of Building Value',ar:'2027: عام بناء القيمة',href:'index.html#initiatives'},
+    {en:'Automotive Business Plan',ar:'خطة أعمال السيارات المتكاملة',href:'index.html#initiative-plan',coming:true},
+    {en:'Automotive Business Analytics – SAS Performance Report',ar:'تحليلات أعمال السيارات – تقرير الأداء باستخدام SAS',href:'index.html#initiative-sas',coming:true},
+    {en:'Aftersales Business Solutions Lab',ar:'مختبر حلول أعمال ما بعد البيع',href:'index.html#initiative-lab',coming:true},
     {en:'Explore the 13 interactive KPI indicators',ar:'استكشف 13 مؤشر أداء تفاعليًا',href:'kpi-guide.html'},
     {en:'5S warehouse guide and interactive assessment',ar:'دليل 5S للمخازن والتقييم التفاعلي',href:'5s-warehouse.html'},
     {en:'Explore 7 business analytics dashboards',ar:'استكشف 7 لوحات لتحليل الأعمال',href:'dashboard.html'},
@@ -106,12 +137,12 @@
   viewport.append(track);bar.append(label,viewport,pause);
   function language(){
     const ar=document.documentElement.lang.startsWith('ar');
-    label.textContent=ar?'جديد الموقع':'Latest updates';
+    label.textContent=ar?'إعلانات الموقع':'Announcements';
     track.replaceChildren();
     for(let n=0;n<2;n++){
       const group=document.createElement('div');group.className='portfolio-updates-group';
       if(n)group.setAttribute('aria-hidden','true');
-      for(const entry of news){const a=document.createElement('a');a.href=new URL(entry.href,location.origin+'/').href;a.textContent=entry[ar?'ar':'en'];a.dir=ar?'rtl':'ltr';if(entry===latest)setBadge(a,true);if(n)a.tabIndex=-1;group.append(a);}
+      for(const entry of news){const a=document.createElement('a');a.href=new URL(entry.href,location.origin+'/').href;a.textContent=entry[ar?'ar':'en'];a.dir=ar?'rtl':'ltr';if(entry===latest)setBadge(a,true);if(entry.coming){const b=document.createElement('span');b.className='portfolio-coming-badge';b.textContent=ar?'قريبًا':'Coming Soon';a.append(b);}if(n)a.tabIndex=-1;group.append(a);}
       track.append(group);
     }
     updateButton();
