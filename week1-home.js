@@ -1,1 +1,7 @@
 (()=>{const btn=document.querySelector('.menu-toggle'),menu=document.querySelector('#main-menu');if(!btn||!menu)return;function close(){menu.classList.remove('open');btn.setAttribute('aria-expanded','false')}btn.addEventListener('click',()=>{const on=menu.classList.toggle('open');btn.setAttribute('aria-expanded',String(on))});menu.addEventListener('click',e=>{if(e.target.closest('a'))close()});document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});})();
+
+(()=>{const input=document.getElementById('tool-search'),filters=document.getElementById('tool-filters'),grid=document.getElementById('tool-grid'),empty=document.getElementById('tool-no-results');if(!input||!filters||!grid||!empty)return;
+let group='all';const cards=[...grid.querySelectorAll('[data-group]')];const normal=value=>value.toLowerCase().normalize('NFKC').trim();
+function render(){const q=normal(input.value);let count=0;for(const card of cards){const match=(group==='all'||card.dataset.group===group)&&normal(card.textContent).includes(q);card.hidden=!match;if(match)count++;}empty.hidden=!!count;}
+filters.addEventListener('click',e=>{const btn=e.target.closest('[data-group]');if(!btn)return;group=btn.dataset.group;for(const b of filters.querySelectorAll('button'))b.setAttribute('aria-pressed',String(b===btn));render();});input.addEventListener('input',render);document.addEventListener('portfolio-language-change',render);render();
+})();
